@@ -1,0 +1,168 @@
+"""Price estimates from the free-text pricing notes in the fal catalog.
+
+fal describes prices in prose ("$0.08 per image", "$0.03 at 1K, $0.06 at 2K", "The first processed megapixel
+will cost $0.07..."). parse_pricing() turns the forms it recognises into a small dict and returns None for the
+rest (token-based prices, compute seconds, no note at all). estimate() then prices one run. An estimate is a
+guide for the confirmation step, never a bill: add-ons such as web search are not counted.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+
+_NUM = r"(\d+(?:\.\d+)?)"
+
+# resolution labels in pricing notes and enums, as the long side in pixels
+_RES_PX = {"0.5K": 512, "768": 768, "1K": 1024, "1.5K": 1536, "2K": 2048, "3K": 3072, "4K": 4096}
+
+
+def resolution_px(label: str) -> int | None:
+    """Long side in pixels for a resolution label: '1K', '1.5K', '768 x 768', '1080p'."""
+    text = str(label).strip().upper().replace(" ", "")
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)K", text)
+    if match:
+        return int(round(float(match.group(1)) * 1024))
+    match = re.fullmatch(r"(\d+)[X×](\d+)", text)
+    if match:
+        return max(int(match.group(1)), int(match.group(2)))
+    match = re.fullmatch(r"(\d+)P", text)
+    if match:
+        return int(match.group(1))
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)MP", text)
+    if match:
+        return int(round(math.sqrt(float(match.group(1))) * 1024))
+    return None
+
+
+def _norm_res(label: str) -> str:
+    px = resolution_px(label)
+    for name, value in _RES_PX.items():
+        if value == px:
+            return name
+    return str(label).strip()
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
+
+
+def _multipliers(text: str) -> dict[str, float]:
+    """'2K and 4K outputs will be charged at 1.5 times and 2 times' -> {'2K': 1.5, '4K': 2.0}."""
+    out: dict[str, float] = {}
+    for sentence in _sentences(text):
+        if "times" not in sentence or "charged" not in sentence:
+            continue
+        labels = re.findall(r"(\d+(?:\.\d+)?K)\b", sentence)
+        factors = re.findall(_NUM + r"\s*times", sentence)
+        if labels and len(labels) == len(factors):
+            for label, factor in zip(labels, factors):
+                out[_norm_res(label)] = float(factor)
+    return out
+
+
+def parse_pricing(text: str | None) -> dict | None:
+    """Recognised pricing forms as a dict, or None when the note gives no usable rate."""
+    if not text:
+        return None
+    note = " ".join(str(text).split())
+
+    if re.search(r"\btokens?\b|per (?:compute )?second|\bstarted\b", note, re.I):
+        return None  # token prices, compute time and "per started N megapixels" upscalers
+
+    modes = re.findall(r"\$\s*" + _NUM + r"\s*per\s*(megapixel|image)\s*in\s*(\w+)\s*mode", note, re.I)
+    if len(modes) >= 2:
+        unit = "mp" if modes[0][1].lower() == "megapixel" else "image"
+        return {"kind": "by_mode", "unit": unit, "usd": {m.lower(): float(v) for v, _, m in modes}}
+    modes = re.findall(r"\$\s*" + _NUM + r"\s*(?:per (?:generated |output )?image\s*)?with\s*([A-Za-z][A-Za-z-]*(?: [A-Za-z][A-Za-z-]*)?)"
+                       r"(?=\s*(?:quality)?\s*(?:,|\.|;|\band\b|\bor\b|$))", note, re.I)
+    if len(modes) >= 2:
+        usd = {re.sub(r"\s+quality$", "", m.strip(), flags=re.I).lower(): float(v) for v, m in modes}
+        return {"kind": "by_mode", "unit": "image", "usd": usd}
+
+    first = (re.search(r"first (?:processed )?megapixel will cost \$\s*" + _NUM + r".*?additional megapixel will cost \$\s*" + _NUM,
+                       note, re.I)
+             or re.search(r"\$\s*" + _NUM + r"\s*for the first megapixel generated, then \$\s*" + _NUM
+                          + r"\s*for each subsequent megapixel", note, re.I))
+    if first:
+        return {"kind": "mp_first", "first": float(first.group(1)), "extra": float(first.group(2))}
+
+    table = re.findall(r"\$\s*" + _NUM + r"\s*(?:per (?:generated |output )?image\s*)?at\s*(\d+(?:\.\d+)?K|\d+\s*[×x]\s*\d+)", note, re.I)
+    if len(table) < 2:
+        table = re.findall(r"\$\s*" + _NUM + r"\s*per\s*(\d+(?:\.\d+)?K)\s*image", note, re.I)
+    if len(table) >= 2:
+        return {"kind": "image_by_res", "usd": {_norm_res(res): float(v) for v, res in table}}
+
+    per_call = re.search(r"\$\s*" + _NUM + r"\s*per\s*(?:request|generation)\b", note, re.I)
+    if per_call:
+        return {"kind": "call", "usd": float(per_call.group(1))}
+
+    per_mp = re.search(r"\$\s*" + _NUM + r"\s*(?:per|/)\s*(?:megapixel|MP)\b", note, re.I)
+    if per_mp:
+        return {"kind": "mp", "usd": float(per_mp.group(1)), "mult": _multipliers(note)}
+
+    per_image = (re.search(r"\$\s*" + _NUM + r"\s*(?:per|/)\s*(?:generated |output )?image", note, re.I)
+                 or re.search(r"for 1 image your request will cost \$\s*" + _NUM, note, re.I)
+                 or re.search(r"per (?:generated |output )?image at \$\s*" + _NUM, note, re.I)
+                 or re.search(r"image costs? \$\s*" + _NUM, note, re.I))
+    if per_image:
+        return {"kind": "image", "usd": float(per_image.group(1)), "mult": _multipliers(note)}
+    return None
+
+
+def _pick_res(rates: dict[str, float], resolution: str | None, long_side: int) -> str | None:
+    """The rate key for the requested resolution, or the smallest one that covers the long side."""
+    if resolution:
+        key = _norm_res(resolution)
+        if key in rates:
+            return key
+    priced = sorted((resolution_px(k) or 0, k) for k in rates)
+    for px, key in priced:
+        if px >= long_side:
+            return key
+    return priced[-1][1] if priced else None
+
+
+def estimate(price: dict | None, *, width: int, height: int, images: int, calls: int | None = None,
+             args: dict | None = None) -> float | None:
+    """USD for one run of `images` outputs in `calls` requests at width x height, or None.
+
+    `args` are the effective values sent to the model, model defaults included, so a mode or resolution the
+    person left at its default still prices right. When the mode cannot be told, the dearest one is used: an
+    estimate errs high, since it only decides whether to ask before spending.
+    """
+    if not price or images < 1:
+        return None
+    calls = calls or images
+    args = args or {}
+    megapixels = width * height / 1e6
+    resolution = args.get("resolution")
+    long_side = max(width, height)
+    kind = price["kind"]
+
+    if kind == "mp_first":
+        per = price["first"] + price["extra"] * max(0, math.ceil(megapixels - 1e-9) - 1)
+        return per * images
+    if kind == "by_mode":
+        wanted = {str(v).strip().lower().replace("_", " ") for v in args.values() if isinstance(v, str)}
+        rate = next((r for m, r in price["usd"].items() if m in wanted), max(price["usd"].values()))
+        return rate * (megapixels if price["unit"] == "mp" else 1) * images
+    if kind == "call":
+        return price["usd"] * calls
+    if kind == "image_by_res":
+        key = _pick_res(price["usd"], resolution, long_side)
+        return price["usd"][key] * images if key else None
+
+    mult = 1.0
+    if price.get("mult"):
+        key = _norm_res(resolution) if resolution else _pick_res({**price["mult"], "1K": 1.0}, None, long_side)
+        mult = price["mult"].get(key, 1.0)
+    if kind == "mp":
+        return price["usd"] * megapixels * mult * images
+    if kind == "image":
+        return price["usd"] * mult * images
+    return None
+
+
+def money(usd: float) -> str:
+    return f"${usd:.3f}" if usd < 0.1 else f"${usd:.2f}"

@@ -1,0 +1,339 @@
+"""Turn Forge's own controls and the model's schema into the arguments of one API call.
+
+Three layers, as in the design:
+1. map_native(): Forge's controls (prompt, size, seed, batch, steps, CFG, img2img images, mask, denoising) mapped
+   onto the model's fields, plus the list of Forge controls the model ignores.
+2. plan_slots(): whatever the model still asks for, assigned to a fixed pool of interface slots. What does not fit,
+   and JSON fields, go to the Advanced JSON box.
+3. Technical fields (safety checker, output format...) left to Settings.
+
+Everything here is pure: no Gradio, no Forge, no network, so it is tested on its own.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, field
+
+from .pricing import resolution_px
+
+SLOT_LIMITS = {"dropdown": 6, "toggle": 6, "number": 6, "text": 3}
+
+# Fields Forge's own controls fill
+NATIVE_FIELDS = frozenset({
+    "prompt", "negative_prompt", "seed", "num_images", "image_size", "aspect_ratio", "resolution", "width", "height",
+    "num_inference_steps", "guidance_scale", "strength",
+    "image_url", "image_urls", "mask_url", "mask_image_url", "reference_image_url", "reference_image_urls",
+})
+# Fields set once in Settings, never in the accordion
+SETTINGS_FIELDS = frozenset({
+    "enable_safety_checker", "output_format", "output_compression", "safety_tolerance", "limit_generations",
+    "sync_mode",
+})
+JSON_TYPES = frozenset({"json", "object", "array"})
+
+PRESET_RATIOS = {"square_hd": 1.0, "square": 1.0, "portrait_4_3": 3 / 4, "portrait_16_9": 9 / 16,
+                 "landscape_4_3": 4 / 3, "landscape_16_9": 16 / 9}
+
+TAB_CATEGORY = {"txt2img": "text-to-image", "img2img": "image-to-image"}
+
+
+@dataclass
+class ForgeInputs:
+    """What Forge's controls hold when Generate is pressed. The seed is already fixed (never -1)."""
+    tab: str = "txt2img"
+    prompt: str = ""
+    negative_prompt: str = ""
+    width: int = 1024
+    height: int = 1024
+    seed: int = 0
+    batch_size: int = 1
+    steps: int = 20
+    cfg_scale: float = 1.0
+    denoising_strength: float = 0.75
+    init_images: int = 0      # img2img picture (0 or 1)
+    extra_images: int = 0     # pictures in the ImageStitch gallery
+    has_mask: bool = False    # inpaint mask present
+
+
+@dataclass
+class NativeMapping:
+    args: dict = field(default_factory=dict)          # values to send, images excluded
+    media: dict = field(default_factory=dict)         # field -> "init" | "init+extra" | "extra" | "mask"
+    uses: list = field(default_factory=list)          # (forge control, what it becomes)
+    ignored: list = field(default_factory=list)       # Forge controls the model does not accept
+    per_call: int = 1                                 # images asked per request
+    calls: int = 1                                    # requests for one Generate
+    missing: list = field(default_factory=list)       # required fields nothing fills (model unusable here)
+
+
+@dataclass
+class Slot:
+    name: str
+    kind: str            # dropdown | toggle | number | text
+    widget: str          # dropdown | checkbox | slider | number | textbox
+    label: str
+    info: str = ""
+    choices: list = field(default_factory=list)
+    default: object = None
+    minimum: float | None = None
+    maximum: float | None = None
+    step: float | None = None
+
+
+@dataclass
+class SlotPlan:
+    slots: list = field(default_factory=list)
+    json_fields: list = field(default_factory=list)       # JSON fields and slot overflow
+    settings_fields: list = field(default_factory=list)
+    unsupported_media: list = field(default_factory=list)
+
+
+DEFAULT_CHOICE = "(model default)"
+
+
+def inputs_by_name(model: dict) -> dict:
+    return {i["name"]: i for i in model.get("inputs", [])}
+
+
+def pretty(name: str) -> str:
+    text = name.replace("_", " ").strip()
+    return text[:1].upper() + text[1:]
+
+
+def _clamp(value, inp: dict):
+    lo, hi = inp.get("min"), inp.get("max")
+    if lo is not None:
+        value = max(lo, value)
+    if hi is not None:
+        value = min(hi, value)
+    return int(value) if inp.get("type") == "integer" else value
+
+
+def nearest_ratio(choices, ratio: float) -> str | None:
+    best, best_d = None, math.inf
+    for choice in choices:
+        parts = str(choice).split(":")
+        if len(parts) != 2:
+            continue
+        try:
+            value = float(parts[0]) / float(parts[1])
+        except (ValueError, ZeroDivisionError):
+            continue
+        d = abs(math.log(value) - math.log(ratio))
+        if d < best_d:
+            best, best_d = choice, d
+    return best
+
+
+def nearest_preset(choices, ratio: float) -> str | None:
+    best, best_d = None, math.inf
+    for choice in choices:
+        if choice not in PRESET_RATIOS:
+            continue
+        d = abs(math.log(PRESET_RATIOS[choice]) - math.log(ratio))
+        if d < best_d or (d == best_d and choice == "square_hd"):
+            best, best_d = choice, d
+    return best
+
+
+def resolution_choice(choices, long_side: int) -> str | None:
+    """The smallest resolution label that covers the long side, else the largest one."""
+    priced = sorted((px, c) for c in choices if (px := resolution_px(c)))
+    for px, choice in priced:
+        if px >= long_side:
+            return choice
+    return priced[-1][1] if priced else None
+
+
+def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
+    by = inputs_by_name(model)
+    out = NativeMapping()
+    args, uses = out.args, out.uses
+
+    if "prompt" in by:
+        args["prompt"] = f.prompt
+        uses.append(("Prompt", "prompt"))
+    if "negative_prompt" in by:
+        args["negative_prompt"] = f.negative_prompt
+        uses.append(("Negative prompt", "negative_prompt"))
+    if "seed" in by:
+        args["seed"] = int(f.seed)
+        uses.append(("Seed", "seed"))
+
+    size = []
+    if "width" in by and "height" in by:
+        args["width"], args["height"] = _clamp(f.width, by["width"]), _clamp(f.height, by["height"])
+        size.append(f"width/height {args['width']}×{args['height']}")
+    if "image_size" in by:
+        inp = by["image_size"]
+        choices = inp.get("enum") or []
+        if inp.get("has_custom_size") or not choices:
+            args["image_size"] = {"width": f.width, "height": f.height}
+            size.append(f"image_size {f.width}×{f.height} (exact)")
+        elif (preset := nearest_preset(choices, f.width / f.height)):
+            args["image_size"] = preset
+            size.append(f"image_size {preset}")
+    if "aspect_ratio" in by and by["aspect_ratio"].get("enum"):
+        ratio = nearest_ratio([c for c in by["aspect_ratio"]["enum"] if c != "auto"], f.width / f.height)
+        if ratio:
+            args["aspect_ratio"] = ratio
+            size.append(f"aspect_ratio {ratio}")
+    if "resolution" in by and by["resolution"].get("enum"):
+        res = resolution_choice(by["resolution"]["enum"], max(f.width, f.height))
+        if res:
+            args["resolution"] = res
+            size.append(f"resolution {res}")
+    if size:
+        uses.append(("Width × Height", " + ".join(size)))
+
+    batch = max(1, int(f.batch_size))
+    if "num_images" in by:
+        top = int(by["num_images"].get("max") or 1)
+        out.per_call = min(batch, max(1, top))
+        out.calls = math.ceil(batch / out.per_call)
+        args["num_images"] = out.per_call
+        uses.append(("Batch size", "num_images" if out.calls == 1 else f"num_images {out.per_call} × {out.calls} calls"))
+    else:
+        out.per_call, out.calls = 1, batch
+        uses.append(("Batch size", "1 call" if batch == 1 else f"{batch} calls in sequence"))
+
+    if "num_inference_steps" in by:
+        args["num_inference_steps"] = _clamp(int(f.steps), by["num_inference_steps"])
+        uses.append(("Sampling steps", "num_inference_steps"))
+    if "guidance_scale" in by:
+        args["guidance_scale"] = _clamp(float(f.cfg_scale), by["guidance_scale"])
+        uses.append(("CFG Scale", "guidance_scale"))
+
+    if f.tab == "img2img":
+        if "strength" in by:
+            args["strength"] = _clamp(float(f.denoising_strength), by["strength"])
+            uses.append(("Denoising strength", "strength"))
+        refs = "reference_image_urls" if "reference_image_urls" in by else (
+            "reference_image_url" if "reference_image_url" in by else None)
+        if "image_urls" in by:
+            out.media["image_urls"] = "init+extra"
+            uses.append(("img2img image + ImageStitch", "image_urls"))
+        elif "image_url" in by:
+            out.media["image_url"] = "init"
+            uses.append(("img2img image", "image_url"))
+            if refs and f.extra_images:
+                out.media[refs] = "extra"
+                uses.append(("ImageStitch", refs))
+        mask = "mask_url" if "mask_url" in by else ("mask_image_url" if "mask_image_url" in by else None)
+        if mask and f.has_mask:
+            out.media[mask] = "mask"
+            uses.append(("Inpaint mask", mask))
+
+    out.ignored = ["Sampling method", "Schedule type"]
+    if "num_inference_steps" not in by:
+        out.ignored.append("Sampling steps")
+    if "guidance_scale" not in by:
+        out.ignored.append("CFG Scale")
+    if "negative_prompt" not in by:
+        out.ignored.append("Negative prompt")
+    if f.tab == "img2img" and "strength" not in by:
+        out.ignored.append("Denoising strength")
+
+    for name, inp in by.items():
+        if not inp.get("required") or name in args or name in out.media:
+            continue
+        if inp.get("media_kind") or name in NATIVE_FIELDS:
+            out.missing.append(name)
+    return out
+
+
+def usable_in(model: dict, tab: str) -> bool:
+    """Whether every required picture the model needs can come from this tab."""
+    if model.get("category") != TAB_CATEGORY.get(tab):
+        return False
+    probe = ForgeInputs(tab=tab, init_images=1, extra_images=1, has_mask=True)
+    return not map_native(model, probe).missing
+
+
+def plan_slots(model: dict, limits: dict | None = None) -> SlotPlan:
+    limits = limits or SLOT_LIMITS
+    used = dict.fromkeys(limits, 0)
+    plan = SlotPlan()
+    for inp in model.get("inputs", []):
+        name, typ = inp["name"], inp.get("type")
+        if name in NATIVE_FIELDS:
+            continue
+        if name in SETTINGS_FIELDS:
+            plan.settings_fields.append(name)
+            continue
+        if inp.get("media_kind"):
+            plan.unsupported_media.append(name)
+            continue
+        if typ in JSON_TYPES or (typ == "enum" and inp.get("is_list")):
+            plan.json_fields.append(name)
+            continue
+        slot = _slot_for(inp)
+        if used[slot.kind] >= limits[slot.kind]:
+            plan.json_fields.append(name)
+            continue
+        used[slot.kind] += 1
+        plan.slots.append(slot)
+    return plan
+
+
+def _slot_for(inp: dict) -> Slot:
+    name, typ, default = inp["name"], inp.get("type"), inp.get("default")
+    base = {"name": name, "label": pretty(name), "info": inp.get("description", "")}
+    if typ == "boolean":
+        return Slot(kind="toggle", widget="checkbox", default=bool(default), **base)
+    if typ == "enum":
+        choices = [str(c) for c in inp.get("enum") or []]
+        if default is None or str(default) not in choices:
+            choices = [DEFAULT_CHOICE, *choices]
+            default = DEFAULT_CHOICE
+        return Slot(kind="dropdown", widget="dropdown", choices=choices, default=str(default), **base)
+    if typ in ("integer", "number"):
+        lo, hi = inp.get("min"), inp.get("max")
+        ranged = isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo < hi
+        if ranged and default is not None and hi - lo <= 1000:
+            step = 1 if typ == "integer" else (0.01 if hi - lo <= 2 else 0.1)
+            return Slot(kind="number", widget="slider", default=default, minimum=float(lo), maximum=float(hi),
+                        step=step, **base)
+        return Slot(kind="number", widget="number", default=default, minimum=lo if ranged else None,
+                    maximum=hi if ranged else None, step=1 if typ == "integer" else None, **base)
+    return Slot(kind="text", widget="textbox", default=default if isinstance(default, str) else "", **base)
+
+
+def slot_args(plan: SlotPlan, values: dict) -> dict:
+    """Arguments from slot values: only what differs from the model default, never the default sentinel."""
+    out = {}
+    for slot in plan.slots:
+        if slot.name not in values:
+            continue
+        value = values[slot.name]
+        if value is None or value == "" or value == DEFAULT_CHOICE:
+            continue
+        if slot.kind == "number":
+            value = int(value) if slot.step == 1 else float(value)
+        if slot.default is not None and value == slot.default:
+            continue
+        out[slot.name] = value
+    return out
+
+
+def parse_json_override(text: str) -> dict:
+    """The Advanced JSON box: empty, or one JSON object. Raises ValueError with a message for the person."""
+    text = (text or "").strip()
+    if not text:
+        return {}
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Advanced JSON is not valid JSON: {e.msg} (line {e.lineno}, column {e.colno})") from None
+    if not isinstance(value, dict):
+        raise ValueError("Advanced JSON must be one object, like {\"key\": value}")
+    return value
+
+
+def effective_args(model: dict, args: dict) -> dict:
+    """Model defaults overlaid with what will be sent: what the model will actually run with (for pricing)."""
+    out = {i["name"]: i["default"] for i in model.get("inputs", []) if i.get("default") is not None}
+    out.update(args)
+    return out
