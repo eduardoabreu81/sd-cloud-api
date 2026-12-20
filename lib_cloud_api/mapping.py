@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 
 from .pricing import resolution_px
 
-SLOT_LIMITS = {"dropdown": 6, "toggle": 6, "number": 6, "text": 3}
+SLOT_LIMITS = {"dropdown": 6, "toggle": 6, "number": 6, "text": 3, "picture": 3}
 
 # Fields Forge's own controls fill
 NATIVE_FIELDS = frozenset({
@@ -32,6 +32,9 @@ SETTINGS_FIELDS = frozenset({
     "sync_mode",
 })
 JSON_TYPES = frozenset({"json", "object", "array"})
+MAIN_IMAGE_FIELDS = ("image_url", "image_urls")
+REFERENCE_FIELDS = ("reference_image_urls", "reference_image_url")
+MASK_FIELDS = ("mask_url", "mask_image_url")
 
 PRESET_RATIOS = {"square_hd": 1.0, "square": 1.0, "portrait_4_3": 3 / 4, "portrait_16_9": 9 / 16,
                  "landscape_4_3": 4 / 3, "landscape_16_9": 16 / 9}
@@ -60,7 +63,7 @@ class ForgeInputs:
 @dataclass
 class NativeMapping:
     args: dict = field(default_factory=dict)          # values to send, images excluded
-    media: dict = field(default_factory=dict)         # field -> "init" | "init+extra" | "extra" | "mask"
+    media: dict = field(default_factory=dict)         # field -> sources in order: "init", "extra", "mask"
     uses: list = field(default_factory=list)          # (forge control, what it becomes)
     ignored: list = field(default_factory=list)       # Forge controls the model does not accept
     per_call: int = 1                                 # images asked per request
@@ -80,6 +83,8 @@ class Slot:
     minimum: float | None = None
     maximum: float | None = None
     step: float | None = None
+    required: bool = False
+    is_list: bool = False
 
 
 @dataclass
@@ -210,21 +215,15 @@ def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
         if "strength" in by:
             args["strength"] = _clamp(float(f.denoising_strength), by["strength"])
             uses.append(("Denoising strength", "strength"))
-        refs = "reference_image_urls" if "reference_image_urls" in by else (
-            "reference_image_url" if "reference_image_url" in by else None)
-        if "image_urls" in by:
-            out.media["image_urls"] = "init+extra"
-            uses.append(("img2img image + ImageStitch", "image_urls"))
-        elif "image_url" in by:
-            out.media["image_url"] = "init"
-            uses.append(("img2img image", "image_url"))
-            if refs and f.extra_images:
-                out.media[refs] = "extra"
-                uses.append(("ImageStitch", refs))
-        mask = "mask_url" if "mask_url" in by else ("mask_image_url" if "mask_image_url" in by else None)
-        if mask and f.has_mask:
-            out.media[mask] = "mask"
-            uses.append(("Inpaint mask", mask))
+
+    available = {"init": f.tab == "img2img" and f.init_images > 0, "extra": f.extra_images > 0,
+                 "mask": f.tab == "img2img" and f.has_mask}
+    names = {"init": "img2img image", "extra": "ImageStitch", "mask": "Inpaint mask"}
+    for name, sources in assign_pictures(model, f.tab).items():
+        sources = [src for src in sources if available[src]]
+        if sources:
+            out.media[name] = sources
+            uses.append((" + ".join(names[src] for src in sources), name))
 
     out.ignored = ["Sampling method", "Schedule type"]
     if "num_inference_steps" not in by:
@@ -236,32 +235,83 @@ def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
     if f.tab == "img2img" and "strength" not in by:
         out.ignored.append("Denoising strength")
 
+    picture_slots = {s.name for s in plan_slots(model, f.tab).slots if s.kind == "picture"}
     for name, inp in by.items():
-        if not inp.get("required") or name in args or name in out.media:
+        if not inp.get("required") or name in args or name in out.media or name in picture_slots:
             continue
         if inp.get("media_kind") or name in NATIVE_FIELDS:
             out.missing.append(name)
     return out
 
 
+def _is_image(inp: dict) -> bool:
+    return inp.get("media_kind") == "image"
+
+
+def assign_pictures(model: dict, tab: str) -> dict:
+    """Which picture fields Forge's own pictures fill: field -> sources ("init", "extra", "mask"), in order.
+
+    The img2img picture goes to the model's main image field; failing that to its reference field; failing that to
+    its first picture field (the person in a try-on). The ImageStitch gallery goes to the reference list, or to the
+    image list (after the img2img picture). In txt2img only the gallery exists.
+    """
+    by = inputs_by_name(model)
+    out: dict = {}
+    init_field = None
+    if tab == "img2img":
+        init_field = next((n for n in (*MAIN_IMAGE_FIELDS, *REFERENCE_FIELDS) if n in by), None)
+        if init_field is None:
+            pictures = [i for i in model.get("inputs", []) if _is_image(i) and i["name"] not in MASK_FIELDS]
+            first = next((i for i in pictures if i.get("required")), pictures[0] if pictures else None)
+            init_field = first["name"] if first else None
+        if init_field:
+            out[init_field] = ["init"]
+    for name in ("reference_image_urls", "image_urls", "reference_image_url"):
+        if name not in by or (name == init_field and not by[name].get("is_list")):
+            continue
+        out.setdefault(name, []).append("extra")  # after the img2img picture when it is the same list
+        break
+    if tab == "img2img":
+        mask = next((n for n in MASK_FIELDS if n in by), None)
+        if mask:
+            out[mask] = ["mask"]
+    return out
+
+
 def usable_in(model: dict, tab: str) -> bool:
-    """Whether every required picture the model needs can come from this tab."""
-    if model.get("category") != TAB_CATEGORY.get(tab):
-        return False
+    """Whether the model can run from this tab: every required field it has can be filled there.
+
+    Text-to-image models that need a picture (inpainting, control images) are offered in img2img instead.
+    """
+    category = model.get("category")
     probe = ForgeInputs(tab=tab, init_images=1, extra_images=1, has_mask=True)
-    return not map_native(model, probe).missing
+    if tab == "txt2img":
+        return category == "text-to-image" and not map_native(model, probe).missing
+    if category == "image-to-image":
+        return not map_native(model, probe).missing
+    return category == "text-to-image" and not usable_in(model, "txt2img") and not map_native(model, probe).missing
 
 
-def plan_slots(model: dict, limits: dict | None = None) -> SlotPlan:
+def plan_slots(model: dict, tab: str = "img2img", limits: dict | None = None) -> SlotPlan:
     limits = limits or SLOT_LIMITS
     used = dict.fromkeys(limits, 0)
     plan = SlotPlan()
+    native_pictures = assign_pictures(model, tab)
     for inp in model.get("inputs", []):
         name, typ = inp["name"], inp.get("type")
-        if name in NATIVE_FIELDS:
+        if name in NATIVE_FIELDS or name in native_pictures:
             continue
         if name in SETTINGS_FIELDS:
             plan.settings_fields.append(name)
+            continue
+        if _is_image(inp):
+            if used["picture"] < limits["picture"]:
+                used["picture"] += 1
+                plan.slots.append(Slot(name=name, kind="picture", widget="image", label=pretty(name),
+                                       info=inp.get("description", ""), required=bool(inp.get("required")),
+                                       is_list=bool(inp.get("is_list"))))
+            else:
+                plan.unsupported_media.append(name)
             continue
         if inp.get("media_kind"):
             plan.unsupported_media.append(name)
@@ -302,10 +352,13 @@ def _slot_for(inp: dict) -> Slot:
 
 
 def slot_args(plan: SlotPlan, values: dict) -> dict:
-    """Arguments from slot values: only what differs from the model default, never the default sentinel."""
+    """Arguments from slot values: only what differs from the model default, never the default sentinel.
+
+    Picture slots are left out: their pictures are encoded by the caller, which knows how to send them.
+    """
     out = {}
     for slot in plan.slots:
-        if slot.name not in values:
+        if slot.kind == "picture" or slot.name not in values:
             continue
         value = values[slot.name]
         if value is None or value == "" or value == DEFAULT_CHOICE:

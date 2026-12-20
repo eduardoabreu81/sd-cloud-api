@@ -84,7 +84,7 @@ def test_no_num_images_means_one_call_per_image():
 
 def test_img2img_edit_maps_pictures_ratio_and_resolution():
     m = map_native(NANO_EDIT, ForgeInputs(tab="img2img", width=1344, height=768, init_images=1, extra_images=1))
-    assert m.media == {"image_urls": "init+extra"}
+    assert m.media == {"image_urls": ["init", "extra"]}
     assert m.args["aspect_ratio"] == "16:9" and m.args["resolution"] == "2K"
     assert "Denoising strength" in m.ignored and "CFG Scale" in m.ignored
 
@@ -99,17 +99,67 @@ def test_image_url_with_references_and_mask():
     ]}
     m = map_native(model, ForgeInputs(tab="img2img", init_images=1, extra_images=2, has_mask=True,
                                       denoising_strength=1.5))
-    assert m.media == {"image_url": "init", "reference_image_urls": "extra", "mask_url": "mask"}
+    assert m.media == {"image_url": ["init"], "reference_image_urls": ["extra"], "mask_url": ["mask"]}
     assert m.args["strength"] == 1
 
 
-def test_required_picture_nothing_fills_makes_the_model_unusable():
-    model = {"category": "image-to-image", "inputs": [
-        {"name": "prompt", "type": "string", "required": True},
-        {"name": "person_image_url", "type": "string", "media_kind": "image", "required": True},
-    ]}
-    assert not usable_in(model, "img2img")
-    assert usable_in(NANO_EDIT, "img2img") and not usable_in(NANO_EDIT, "txt2img")
+def img(name, required=False, is_list=False, kind="image"):
+    return {"name": name, "type": "string", "media_kind": kind, "required": required, "is_list": is_list}
+
+
+PROMPT = {"name": "prompt", "type": "string", "required": True}
+
+
+def test_try_on_uses_the_img2img_picture_as_the_person_and_a_slot_for_the_garment():
+    model = {"category": "image-to-image", "inputs": [PROMPT, img("person_image_url", True), img("garment_image_urls", True, True)]}
+    assert usable_in(model, "img2img")
+    m = map_native(model, ForgeInputs(tab="img2img", init_images=1))
+    assert m.media == {"person_image_url": ["init"]} and not m.missing
+    slots = plan_slots(model, "img2img").slots
+    assert [(s.name, s.widget, s.required, s.is_list) for s in slots] == [("garment_image_urls", "image", True, True)]
+
+
+def test_required_image_url_comes_first_and_the_gallery_fills_the_list():
+    # Ideogram V3 Edit: image_url (required) with an optional image_urls list and a mask
+    model = {"category": "image-to-image", "inputs": [PROMPT, img("image_urls", is_list=True), img("image_url", True), img("mask_url", True)]}
+    m = map_native(model, ForgeInputs(tab="img2img", init_images=1, extra_images=2, has_mask=True))
+    assert m.media == {"image_url": ["init"], "image_urls": ["extra"], "mask_url": ["mask"]}
+
+
+def test_required_references_come_from_the_gallery():
+    # Ideogram V3 Character: image_urls plus required reference_image_urls
+    model = {"category": "image-to-image", "inputs": [PROMPT, img("image_urls", is_list=True), img("reference_image_urls", True, True)]}
+    m = map_native(model, ForgeInputs(tab="img2img", init_images=1, extra_images=1))
+    assert m.media == {"image_urls": ["init"], "reference_image_urls": ["extra"]}
+    assert map_native(model, ForgeInputs(tab="img2img", init_images=1)).missing == ["reference_image_urls"]
+
+
+def test_single_reference_takes_the_img2img_picture():
+    model = {"category": "image-to-image", "inputs": [PROMPT, img("reference_image_url", True)]}  # PuLID
+    assert map_native(model, ForgeInputs(tab="img2img", init_images=1, extra_images=3)).media == {"reference_image_url": ["init"]}
+
+
+def test_txt2img_references_come_from_the_gallery():
+    model = {"category": "text-to-image", "inputs": [PROMPT, img("reference_image_urls", True, True)]}  # Krea 2 Style
+    assert usable_in(model, "txt2img") and not usable_in(model, "img2img")
+    assert map_native(model, ForgeInputs(extra_images=2)).media == {"reference_image_urls": ["extra"]}
+
+
+def test_text_to_image_models_that_need_a_picture_move_to_img2img():
+    model = {"category": "text-to-image", "inputs": [PROMPT, img("image_url", True), img("mask_url", True)]}  # inpainting
+    assert not usable_in(model, "txt2img") and usable_in(model, "img2img")
+
+
+def test_models_that_need_a_video_stay_out():
+    model = {"category": "image-to-image", "inputs": [PROMPT, img("video_url", True, kind="video")]}
+    assert not usable_in(model, "img2img") and not usable_in(model, "txt2img")
+
+
+def test_picture_slots_stop_at_three():
+    model = {"category": "image-to-image", "inputs": [PROMPT, img("image_url", True)] + [img(f"extra_{i}") for i in range(5)]}
+    plan = plan_slots(model, "img2img")
+    assert [s.name for s in plan.slots] == ["extra_0", "extra_1", "extra_2"]
+    assert plan.unsupported_media == ["extra_3", "extra_4"]
 
 
 def test_slot_plan_sorts_fields_into_layers():
@@ -122,6 +172,7 @@ def test_slot_plan_sorts_fields_into_layers():
     assert names["enable_web_search"].widget == "checkbox"
     assert plan.json_fields == ["history"]
     assert plan.unsupported_media == ["video_url"]
+    assert not [x for x in plan.slots if x.kind == "picture"]
 
     flux = plan_slots(FLUX_DEV)
     assert [s.name for s in flux.slots] == ["acceleration"]
