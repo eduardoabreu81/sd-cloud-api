@@ -9,10 +9,12 @@ request is COMPLETED too, with `error` and `error_type`. The result is the model
 from __future__ import annotations
 
 import base64
+import os
 import time
 from typing import Callable
 
-QUEUE_URL = "https://queue.fal.run"
+# SD_CLOUD_API_FAL_QUEUE_URL points the client at another queue with the same API (a local mock, for tests)
+QUEUE_URL = os.environ.get("SD_CLOUD_API_FAL_QUEUE_URL", "https://queue.fal.run").rstrip("/")
 USER_AGENT = "sd-cloud-api/0.1"
 
 

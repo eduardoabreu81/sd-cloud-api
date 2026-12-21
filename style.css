@@ -1,0 +1,74 @@
+/* Cloud API for Forge Neo. Every rule is scoped: to the extension's cxa- classes, or to a body class the extension
+   sets only while the API preset is on for a tab (javascript/cloud_api.js). */
+
+.cxa-accordion .cxa-info,
+.cxa-accordion .cxa-mapping,
+.cxa-accordion .cxa-footer,
+.cxa-accordion .cxa-hint {
+    font-size: 0.9em;
+    line-height: 1.45;
+}
+
+.cxa-accordion .cxa-info code {
+    font-size: 0.85em;
+}
+
+.cxa-accordion .cxa-footer {
+    opacity: 0.8;
+}
+
+.cxa-accordion .cxa-options {
+    padding: 8px;
+}
+
+.cxa-accordion .cxa-slot-row {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cxa-accordion .cxa-slot-row > * {
+    flex: 1 1 200px;
+}
+
+/* controls a hosted model never uses */
+body.cxa-active-txt2img #txt2img_sampling,
+body.cxa-active-txt2img #txt2img_scheduler,
+body.cxa-active-txt2img #txt2img_enable.input-accordion,
+body.cxa-active-img2img #img2img_sampling,
+body.cxa-active-img2img #img2img_scheduler,
+body.cxa-active-img2img #img2img_enable.input-accordion {
+    display: none !important;
+}
+
+/* controls the chosen model ignores: still editable, visibly out of play */
+body.cxa-ignore-steps-txt2img #txt2img_steps,
+body.cxa-ignore-cfg-txt2img #txt2img_cfg_scale,
+body.cxa-ignore-neg-txt2img #txt2img_neg_prompt,
+body.cxa-ignore-steps-img2img #img2img_steps,
+body.cxa-ignore-cfg-img2img #img2img_cfg_scale,
+body.cxa-ignore-neg-img2img #img2img_neg_prompt,
+body.cxa-ignore-denoise-img2img #img2img_denoising_strength {
+    opacity: 0.45;
+}
+
+#context-menu .cxa-menu-off {
+    display: block;
+    padding: 4px 8px;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.cxa-toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9999;
+    max-width: 360px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--background-fill-primary, #1f2937);
+    color: var(--body-text-color, #e5e7eb);
+    border: 1px solid var(--border-color-primary, #4b5563);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    font-size: 0.9em;
+}
