@@ -11,6 +11,11 @@ PROVIDERS: dict[str, Provider] = {p.id: p for p in (fal.PROVIDER, wavespeed.PROV
 DEFAULT = "fal"
 
 
+def for_kind(kind: str) -> list[Provider]:
+    """The providers the Image / Video switch lists: every one for images, those with video models for videos."""
+    return [p for p in PROVIDERS.values() if kind != "video" or p.video]
+
+
 def get(provider_id: str | None) -> Provider:
     return PROVIDERS.get(provider_id or DEFAULT) or PROVIDERS[DEFAULT]
 

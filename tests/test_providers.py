@@ -38,6 +38,11 @@ def test_split_key_reads_old_bare_endpoints_as_fal():
                                          "novelai"]
 
 
+def test_the_video_switch_lists_only_providers_with_videos():
+    assert [p.id for p in providers.for_kind("video")] == ["fal", "wavespeed", "replicate", "openrouter", "google"]
+    assert len(providers.for_kind("image")) == len(providers.PROVIDERS)
+
+
 def test_client_without_key_says_where_to_put_it():
     with pytest.raises(CloudError, match="Settings → Cloud API.*OPENAI_API_KEY"):
         providers.get("openai").client("", 60)

@@ -76,6 +76,7 @@ class Provider:
     price_note: str = ""           # said when a model has no readable price
     fallback_options: tuple = ()   # other extensions' settings that may hold the same key (Civitai Browser's)
     currency: str = "usd"          # "usd", or "buzz" for Civitai (priced live by the provider, not from the list)
+    video: bool = False            # whether the provider has video models (the Image / Video switch lists it)
 
     def client(self, key: str, timeout: float):
         if not key:

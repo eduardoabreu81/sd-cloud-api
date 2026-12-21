@@ -152,4 +152,4 @@ PROVIDER = Provider(
     id="google", label=LABEL, key_setting="cloud_api_google_key", env=("GEMINI_API_KEY", "GOOGLE_API_KEY"),
     catalog="bundled", refresh=False, key_for_catalog=False, site="https://ai.google.dev/gemini-api/docs/pricing",
     make_client=lambda key, timeout: Client(key, timeout),
-    price_note="Google's pricing page has no per-image price this extension knows for this model.")
+    price_note="Google's pricing page has no per-image price this extension knows for this model.", video=True)

@@ -318,4 +318,4 @@ PROVIDER = Provider(
     id="openrouter", label=LABEL, key_setting="cloud_api_openrouter_key", env=("OPENROUTER_API_KEY",),
     catalog="bundled", refresh=True, key_for_catalog=False, site="https://openrouter.ai/models?output_modalities=image",
     make_client=lambda key, timeout: Client(key, timeout), fetch=fetch,
-    price_note="OpenRouter lists no per-image price for this model (it bills by tokens); check its model page.")
+    price_note="OpenRouter lists no per-image price for this model (it bills by tokens); check its model page.", video=True)

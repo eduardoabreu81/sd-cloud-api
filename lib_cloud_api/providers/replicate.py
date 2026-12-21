@@ -174,4 +174,4 @@ PROVIDER = Provider(
     id="replicate", label=LABEL, key_setting="cloud_api_replicate_key", env=("REPLICATE_API_TOKEN",),
     catalog="remote", refresh=True, key_for_catalog=True, site="https://replicate.com/collections/text-to-image",
     make_client=lambda key, timeout: Client(key, timeout), fetch=fetch,
-    price_note="Replicate publishes no prices through its API; check the model page.")
+    price_note="Replicate publishes no prices through its API; check the model page.", video=True)

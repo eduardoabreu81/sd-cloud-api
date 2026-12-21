@@ -96,6 +96,7 @@ Eight providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
 *[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-cloud-api/wiki/Videos)*
 
 - Text-to-video in txt2img, image-to-video in img2img (the img2img picture is the first frame)
+- The **Video** switch lists only the providers that have video models, and moves off one that has none
 - Duration, audio and the other video settings show as model options
 - The clip is saved to your videos folder with its parameters in the file, and plays in the WebUI's player. The first frame goes to the gallery, so PNG Info and "Send to" work with it
 - On reForge, the Cloud API also shows in the **Video** tab, with video models only

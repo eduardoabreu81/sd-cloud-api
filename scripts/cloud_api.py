@@ -74,7 +74,15 @@ script_callbacks.on_app_started(_on_app_started)
 forge.install_hooks()
 
 
-PROVIDER_CHOICES = [(p.label, p.id) for p in providers.PROVIDERS.values()]
+def _provider_choices(kind: str) -> list:
+    """(label, id) of the providers the Image / Video switch lists."""
+    return [(p.label, p.id) for p in providers.for_kind(kind)]
+
+
+def _video_provider(tab: str) -> str:
+    """The provider to show when Video is picked with one that has no videos: the last one used for videos."""
+    saved = shared.opts.data.get(f"cloud_api_provider_{tab}_video")
+    return saved if saved in providers.PROVIDERS and providers.get(saved).video else "fal"
 KIND_CHOICES = [("Image", "image"), ("Video", "video")]
 EMPTY_DESCRIPTION = {"info": "", "mapping": "", "footer": "", "ignored": [], "json_label": "Advanced JSON",
                      "json_help": ""}
@@ -129,6 +137,8 @@ def _empty_note(provider, kind: str = "image") -> str:
     catalog = load_catalog(provider.id)
     if catalog.source:
         if kind == "video" and not any(output_kind(m) == "video" for m in catalog.models):
+            if provider.video and provider.refresh:   # a list downloaded before videos were offered
+                return f"No {provider.label} video models in the list yet: press {REFRESH} to download it again."
             return f"{provider.label} has no video models."
         return f"No {provider.label} {'video ' if kind == 'video' else ''}model fits this tab."
     if provider.key_for_catalog:
@@ -177,8 +187,10 @@ class CloudApiScript(scripts.Script):
         mtab = "img2img" if is_img2img else "txt2img"   # which models fit and how Forge's controls map
         registry = forge.has_preset_registry()
         active0 = forge.current_preset_is_api() if registry else False
-        provider0 = _initial_provider(tab)
         kind0 = "video" if video_tab else _initial_kind(tab)
+        provider0 = _initial_provider(tab)
+        if kind0 == "video" and not providers.get(provider0).video:
+            provider0 = _video_provider(tab)
         choices = _choices(mtab, provider0, kind0)
         model0 = _initial_model(tab, provider0, choices, kind=kind0)
         _p0, m0 = _lookup(model0)
@@ -195,7 +207,7 @@ class CloudApiScript(scripts.Script):
                                    elem_classes=["cxa-use-preset"])
             with gr.Group(visible=active0 or not registry, elem_classes=["cxa-body"]) as body:
                 with gr.Row(equal_height=True):
-                    provider = gr.Dropdown(label="Provider", choices=PROVIDER_CHOICES, value=provider0, scale=1,
+                    provider = gr.Dropdown(label="Provider", choices=_provider_choices(kind0), value=provider0, scale=1,
                                            min_width=140, elem_id=self.elem_id("provider"))
                     if video_tab:  # only videos here: a fixed value, not a hidden radio (Gradio 6 can show it again)
                         kind = gr.State("video")
@@ -320,7 +332,11 @@ class CloudApiScript(scripts.Script):
             """New provider or kind: its model list, keeping the model already there when it belongs to it (a pasted
             infotext sets all three at once)."""
             kind_value = "video" if video_tab else (kind_value if kind_value in ("image", "video") else "image")
-            forge.remember(**{f"cloud_api_provider_{tab}": provider_id, f"cloud_api_kind_{tab}": kind_value})
+            provider_id = provider_id if provider_id in providers.PROVIDERS else providers.DEFAULT
+            memory = {f"cloud_api_provider_{tab}": provider_id, f"cloud_api_kind_{tab}": kind_value}
+            if kind_value == "video" and providers.get(provider_id).video:
+                memory[f"cloud_api_provider_{tab}_video"] = provider_id
+            forge.remember(**memory)
             options = _choices(mtab, provider_id, kind_value)
             key = _initial_model(tab, provider_id, options, current, kind_value)
             return [gr.update(choices=options, value=key, label=_model_label(tab, options, kind_value)),
@@ -329,7 +345,14 @@ class CloudApiScript(scripts.Script):
         provider.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
                         queue=False, show_progress=False)
         if not video_tab:
-            kind.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
+            def on_kind(provider_id, current, enable_value, kind_value):
+                """Image / Video: the providers of that kind; one with no videos gives way to the last video one."""
+                if kind_value == "video" and not providers.get(provider_id).video:
+                    provider_id = _video_provider(tab)
+                return [gr.update(choices=_provider_choices(kind_value), value=provider_id),
+                        *on_provider(provider_id, current, enable_value, kind_value)]
+
+            kind.change(on_kind, inputs=[provider, model, enable, kind], outputs=[provider, model, *model_outputs],
                         queue=False, show_progress=False)
 
         def on_refresh(provider_id, current, enable_value, kind_value):

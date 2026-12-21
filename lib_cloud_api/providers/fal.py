@@ -26,4 +26,4 @@ class Client:
 PROVIDER = Provider(
     id="fal", label="fal", key_setting="cloud_api_fal_key", env=("FAL_KEY",), catalog="bundled", refresh=False,
     key_for_catalog=False, site="https://fal.ai/models", make_client=lambda key, timeout: Client(key, timeout),
-    price_note="fal lists no price this extension can read; check it on fal's model page.")
+    price_note="fal lists no price this extension can read; check it on fal's model page.", video=True)

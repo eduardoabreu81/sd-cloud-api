@@ -188,4 +188,4 @@ PROVIDER = Provider(
     id="wavespeed", label=LABEL, key_setting="cloud_api_wavespeed_key", env=("WAVESPEED_API_KEY",),
     catalog="remote", refresh=True, key_for_catalog=True, site="https://wavespeed.ai/models",
     make_client=lambda key, timeout: Client(key, timeout), fetch=fetch,
-    price_note="WaveSpeed lists no base price for this model; check its model page.")
+    price_note="WaveSpeed lists no base price for this model; check its model page.", video=True)
