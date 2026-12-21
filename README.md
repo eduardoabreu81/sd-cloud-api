@@ -190,6 +190,8 @@ Edits made in img2img, each with a different provider. The pictures on the left 
 
 Google's Nano Banana models need billing turned on in your Google project: on the free tier they answer with an error, and the extension tells you so.
 
+fal and NovelAI were built on their current APIs and tested against a local stand-in of each, not yet with a real account. If something goes wrong with them, please [open an issue](https://github.com/eduardoabreu81/sd-cloud-api/issues) with the message the extension shows.
+
 📖 **[Providers on the Wiki →](https://github.com/eduardoabreu81/sd-cloud-api/wiki/Providers)** - keys, model lists and what each one bills
 
 ---
