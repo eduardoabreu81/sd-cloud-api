@@ -51,7 +51,7 @@ def on_ui_settings() -> None:
     options = {}
     for provider in providers.PROVIDERS.values():
         options[provider.key_setting] = shared.OptionInfo(
-            "", key_label(provider), gr.Textbox, {"type": "password"},
+            "", key_label(provider), gr.Textbox, {"type": "password", "placeholder": key_placeholder(provider)},
             onchange=lambda p=provider: store_key(p), section=SECTION)
     options.update({
         "cloud_api_confirm_above": shared.OptionInfo(
@@ -91,6 +91,13 @@ def key_label(provider) -> str:
     stored = " · stored ✓" if keychain.get(provider.id) else ""
     return (f"{provider.label} API key{stored}. Kept in the {keychain.name()}, not in config.json; "
             f'type {keychain.FORGET} to forget it. Or set {env}')
+
+
+def key_placeholder(provider) -> str:
+    """What the empty key box shows: dots when a key is stored (the box is emptied once it is), else a hint."""
+    if keychain.available() and keychain.get(provider.id):
+        return "•" * 16 + "  stored - type a new key to replace it, or - to forget it"
+    return f"Paste your {provider.label} key"
 
 
 def store_key(provider) -> None:
