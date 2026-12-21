@@ -769,6 +769,9 @@ def novelai_estimate(model: dict, payload: dict) -> dict:
         return {"usd": None, "confirm": True, "images": pictures, "message": f"NovelAI: could not read the account ({e})."}
     if sub is None:
         return {"usd": None, "confirm": False, "message": "", "images": pictures}
+    if not sub["opus"] and not sub["anlas"]:   # a new account: the site's trial does not work through the API
+        return {"usd": None, "confirm": True, "images": pictures,
+                "message": f"NovelAI will refuse this: the account has no Opus subscription and no Anlas. {novelai.TRIAL}"}
     v5_out = novelai.MODELS.get(model["endpoint_id"], {}).get("version") == 5 and not (sub.get("v5_left") or 0)
     if sub["opus"] and novelai.is_free(width, height, steps, pictures) and not v5_out:
         return {"usd": None, "confirm": False, "images": pictures, "message": f"{title}: free with Opus."}

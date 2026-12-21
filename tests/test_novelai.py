@@ -124,6 +124,13 @@ def test_run_errors_say_what_happened():
         novelai.Client("k", 60, session).run(model(), {"prompt": "x"})
 
 
+def test_trial_account_gets_a_clear_message():
+    session = Session({("POST", f"{API}/ai/generate-image"): [Resp(403, {"statusCode": 403,
+                                                                         "message": "Captcha is required for trial generation"})]})
+    with pytest.raises(CloudError, match="free trial works only on novelai.net"):
+        novelai.Client("k", 60, session).run(model(), {"prompt": "x"})
+
+
 def test_subscription():
     body = {"active": True, "perks": {"unlimitedMaxPriority": True},
             "trainingStepsLeft": {"fixedTrainingStepsLeft": 900, "purchasedTrainingSteps": 100},

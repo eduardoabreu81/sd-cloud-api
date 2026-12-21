@@ -30,7 +30,10 @@ FREE_STEPS = 28
 MAX_AREA = 1792 * 1728
 HINTS = {401: "NovelAI rejected the key (401): {detail} Check the persistent API token in Settings → Cloud API.",
          402: "NovelAI: not enough Anlas for this request (402). {detail}",
+         403: "NovelAI refused the request (403): {detail}",
          429: "NovelAI is busy with another request from this account (429). Try again in a moment. {detail}"}
+TRIAL = ("NovelAI's free trial works only on novelai.net, where it asks for a captcha. Through the API, NovelAI needs "
+         "an Opus subscription (free generations within its limits) or Anlas.")
 
 # negative presets (Metachs, from NovelAI's site)
 V3_UC = ("lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, "
@@ -416,6 +419,8 @@ class Client:
             on_status("running", None)
         r = http.blocking(lambda: self.session.post(f"{self.root}/ai/generate-image", json=body, headers=self.headers,
                                                     timeout=self.timeout), should_stop, what=LABEL)
+        if getattr(r, "status_code", 200) == 403 and "captcha" in http.error_text(r).lower():
+            raise CloudError(TRIAL)
         r = http.check(r, LABEL, f"run {title}", HINTS)
         if on_status:
             on_status("downloading", None)
