@@ -458,6 +458,7 @@ def run(p, job: Job):
                     args["loras"] = loras
                 for note in dict.fromkeys(civitai_setup.notes):
                     log(f"{title}: {note}")
+                    _comment(p, f"Civitai: {note}.")
                 civitai_setup.notes.clear()
             args.update(settings)
             args.update(options)
@@ -474,6 +475,8 @@ def run(p, job: Job):
                                     should_stop=lambda: bool(state.interrupted))
                 if result.note:
                     log(f"{title}: {result.note}")
+                    if provider.id == "civitai":   # Buzz spent, pictures withheld: shown under the picture too
+                        _comment(p, f"Civitai: {result.note}")
                 returned_seed = result.seed if result.seed is not None else request.get("seed")
                 for data in result.images:
                     made.append((media.from_bytes(data), prompt, negative,
@@ -549,6 +552,15 @@ def _show_videos(p, res, saved: list) -> None:
             webui_media.remember(p, res)
         except Exception as e:  # an older reForge with another shape: the clip is saved all the same
             log(f"the video player could not be given the clip: {e}")
+
+
+def _comment(p, text: str) -> None:
+    """A line shown under the picture's parameters (Processed.comments), where the webui has it."""
+    if hasattr(p, "comment"):
+        try:
+            p.comment(text)
+        except Exception:
+            pass
 
 
 def _slot(plan, name):

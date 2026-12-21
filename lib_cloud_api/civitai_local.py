@@ -119,9 +119,11 @@ class Setup:
 
     def _add(self, out: dict, entry: dict, weight: float, label: str) -> None:
         if entry["ecosystem"] != self.ecosystem:
-            self.notes.append(f"LoRA {entry.get('title') or label} is for {entry['ecosystem']}, the model for "
-                              f"{self.ecosystem}: left out")
+            self.notes.append(f"LoRA {entry.get('title') or label} is a {entry['ecosystem']} LoRA and the checkpoint "
+                              f"is {self.ecosystem}: left out")
             return
+        if entry["air"] in out and out[entry["air"]] != weight:
+            self.notes.append(f"LoRA {entry.get('title') or label} is named twice; weight {weight:g} used")
         out[entry["air"]] = weight
 
     def prompt_loras(self, prompt: str) -> tuple[str, dict]:
