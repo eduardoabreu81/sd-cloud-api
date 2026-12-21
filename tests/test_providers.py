@@ -109,7 +109,10 @@ def test_wavespeed_normalize():
     assert by["image_urls"]["wire"] == "images" and by["image_urls"]["required"]
     assert by["image_size"]["wire_format"] == "star" and "enable_sync_mode" not in by
     assert usable_in(model, "img2img") and not usable_in(model, "txt2img")
-    assert wavespeed.normalize({**WS_ENTRY, "type": "text-to-video"}) is None
+    video = wavespeed.normalize({**WS_ENTRY, "type": "text-to-video"})
+    assert video["output"] == "video" and video["category"] == "text-to-video"
+    assert video["price"]["kind"] == "per_second"
+    assert wavespeed.normalize({**WS_ENTRY, "type": "video-to-video"}) is None
 
 
 def test_wavespeed_uploads_pictures_submits_and_polls():

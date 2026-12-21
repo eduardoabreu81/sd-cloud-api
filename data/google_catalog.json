@@ -3,8 +3,220 @@
  "provider": "google",
  "built_at": "2026-12-20T00:00:00Z",
  "source": "Written by hand from https://ai.google.dev/gemini-api/docs/image-generation",
- "model_count": 6,
+ "model_count": 8,
  "models": [
+  {
+   "endpoint_id": "gemini-omni-1.2-flash",
+   "title": "Gemini Omni 1.2 Flash",
+   "lab": "Google",
+   "category": "text-to-video",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "output": "video",
+   "featured": true,
+   "deprecated": false,
+   "description": "Gemini API video model: 3 to 15 s with native audio, 16:9 or 9:16",
+   "pricing": "$0.02317/s at 360p, $0.0695/s at 720p, $0.10426/s at 1080p, $0.20851/s at 4k, native audio included (Google's pricing page, 2026-12-21)",
+   "price": {
+    "kind": "per_second",
+    "rates": [
+     [
+      [
+       "360p"
+      ],
+      0.02317
+     ],
+     [
+      [
+       "720p"
+      ],
+      0.0695
+     ],
+     [
+      [
+       "1080p"
+      ],
+      0.10426
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.20851
+     ]
+    ]
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image",
+     "description": "Starting picture (from img2img)"
+    },
+    {
+     "name": "last_frame",
+     "type": "string",
+     "media_kind": "image",
+     "description": "Last frame: with the img2img picture, the clip runs from one to the other (3 to 10 s)"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "16:9",
+      "9:16"
+     ],
+     "default": "16:9"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "360p",
+      "720p",
+      "1080p",
+      "4k"
+     ],
+     "default": "720p",
+     "description": "1080p and 4K are upscaled"
+    },
+    {
+     "name": "duration",
+     "type": "enum",
+     "enum": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     "default": 5,
+     "description": "Length of the clip in seconds"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gemini-omni-1.1-flash",
+   "title": "Gemini Omni 1.1 Flash (deprecated)",
+   "lab": "Google",
+   "category": "text-to-video",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "output": "video",
+   "featured": false,
+   "deprecated": true,
+   "description": "Google routes it to Gemini Omni 1.2 Flash at that model's rates",
+   "pricing": "$0.02317/s at 360p, $0.0695/s at 720p, $0.10426/s at 1080p, $0.20851/s at 4k, native audio included (Google's pricing page, 2026-12-21)",
+   "price": {
+    "kind": "per_second",
+    "rates": [
+     [
+      [
+       "360p"
+      ],
+      0.02317
+     ],
+     [
+      [
+       "720p"
+      ],
+      0.0695
+     ],
+     [
+      [
+       "1080p"
+      ],
+      0.10426
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.20851
+     ]
+    ]
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image",
+     "description": "Starting picture (from img2img)"
+    },
+    {
+     "name": "last_frame",
+     "type": "string",
+     "media_kind": "image",
+     "description": "Last frame: with the img2img picture, the clip runs from one to the other (3 to 10 s)"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "16:9",
+      "9:16"
+     ],
+     "default": "16:9"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "360p",
+      "720p",
+      "1080p",
+      "4k"
+     ],
+     "default": "720p",
+     "description": "1080p and 4K are upscaled"
+    },
+    {
+     "name": "duration",
+     "type": "enum",
+     "enum": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ],
+     "default": 5,
+     "description": "Length of the clip in seconds"
+    }
+   ]
+  },
   {
    "endpoint_id": "gemini-nano-banana-3",
    "title": "Nano Banana 3",

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from ..fal import FalClient, output_images
-from .base import Provider, Result, require_images, wire_args
+from ..fal import FalClient, output_images, output_videos
+from .base import Provider, Result, is_video, result_from, wire_args
 
 
 class Client:
@@ -16,10 +16,11 @@ class Client:
                 on_status({"IN_QUEUE": "queued", "IN_PROGRESS": "running"}.get(status, "downloading"), position)
 
         result = self.fal.run(model["endpoint_id"], wire_args(model, args), on_status=report, should_stop=should_stop)
-        pics = require_images(output_images(result), model.get("title", model["endpoint_id"]))
+        found = output_videos(result) if is_video(model) else output_images(result)
         if on_status:
             on_status("downloading", None)
-        return Result(images=[self.fal.download(p["url"]) for p in pics], seed=result.get("seed"))
+        return result_from(model, [self.fal.download(f["url"]) for f in found], model.get("title", model["endpoint_id"]),
+                           seed=result.get("seed"))
 
 
 PROVIDER = Provider(

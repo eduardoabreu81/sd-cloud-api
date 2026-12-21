@@ -1,15 +1,17 @@
-"""Google AI Studio (Gemini API): the Nano Banana image models through generateContent, with an AI Studio key.
+"""Google AI Studio (Gemini API), with an AI Studio key: the Nano Banana image models through generateContent and
+the Gemini Omni Flash video model through interactions.
 
-Docs (checked 20-12-2026): https://ai.google.dev/gemini-api/docs/image-generation and the generateContent reference.
-One picture per call; pictures go inline as base64 (20 MB per request in all). Imagen is shut down in this API.
-The catalog is written by hand in tools/manual_catalogs.py.
+Docs (checked 20/21-12-2026): https://ai.google.dev/gemini-api/docs/image-generation, the generateContent reference
+and https://aistudio.google.com/docs/omni. One picture per call; pictures go inline as base64 (20 MB per request in
+all). Imagen and Veo are shut down in this API. Omni answers synchronously with the clip as base64 in
+steps[].content[]. The catalog is written by hand in tools/manual_catalogs.py.
 """
 
 from __future__ import annotations
 
 from .. import http
 from ..errors import CloudError
-from .base import Provider, Result, wire_args
+from .base import Provider, Result, is_video, result_from, wire_args
 
 API = "https://generativelanguage.googleapis.com"
 LABEL = "Google AI Studio"
@@ -46,7 +48,45 @@ class Client:
             generation["imageConfig"] = image_config
         return {"contents": [{"role": "user", "parts": parts}], "generationConfig": generation}
 
+    @staticmethod
+    def video_body(model: dict, args: dict) -> dict:
+        args = wire_args(model, args)
+        content = [{"type": "text", "text": args.pop("prompt", "")}]
+        for name in ("image_url", "last_frame"):
+            uri = args.pop(name, None)
+            if not uri:
+                continue
+            if not http.is_data_uri(uri):
+                raise CloudError("Google AI Studio takes pictures inline only; this one is a web address.")
+            mime, data = http.split_data_uri(uri)
+            content.append({"type": "image", "data": http.b64(data), "mime_type": mime})
+        response = {"type": "video"}
+        for name in ("aspect_ratio", "resolution"):
+            if args.get(name):
+                response[name] = str(args[name])
+        if args.get("duration") is not None:
+            response["duration"] = f"{int(float(str(args['duration']).rstrip('s')))}s"
+        return {"model": model["endpoint_id"], "input": content if len(content) > 1 else content[0]["text"],
+                "response_format": response, "stream": False, "background": False, "store": False}
+
+    def run_video(self, model: dict, args: dict, *, on_status=None, should_stop=None) -> Result:
+        body = self.video_body(model, args)
+        title = model.get("title", model["endpoint_id"])
+        if on_status:
+            on_status("running", None)
+        response = http.blocking(lambda: self.session.post(f"{self.root}/v1beta/interactions", json=body,
+                                                           headers=self.headers, timeout=self.timeout),
+                                 should_stop, what=LABEL)
+        answer = http.check(response, LABEL, "generate", {
+            400: "Google AI Studio rejected the request (400): {detail}",
+            403: "Google AI Studio refused the key (403): {detail}. Check the key and that the Gemini API is on.",
+            429: "Google AI Studio quota reached (429). Gemini Omni has no free tier: turn on billing for the key's "
+                 "project (aistudio.google.com, Billing). Google says: {detail}"}).json()
+        return result_from(model, read_videos(answer), title)
+
     def run(self, model: dict, args: dict, *, on_status=None, should_stop=None) -> Result:
+        if is_video(model):
+            return self.run_video(model, args, on_status=on_status, should_stop=should_stop)
         body = self.body(model, args)
         title = model.get("title", model["endpoint_id"])
         if on_status:
@@ -85,6 +125,27 @@ def read_images(answer: dict, title: str) -> list:
         lead = f"{title} answered without a picture" + (f" ({why})." if why else ".")
     said = " ".join(texts)[:300]
     raise CloudError(f"{lead} {('The model said: ' + said) if said else ''}".strip())
+
+
+def read_videos(answer: dict) -> list:
+    """Every base64 video in an interactions answer (steps[].content[] items of type video, or a top-level output)."""
+    found = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            kind = str(node.get("type", "")).lower()
+            mime = str(node.get("mime_type", node.get("mimeType", "")))
+            if node.get("data") and (kind == "video" or mime.startswith("video")):
+                found.append(http.decode_b64(node["data"]))
+                return
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(answer)
+    return found
 
 
 PROVIDER = Provider(

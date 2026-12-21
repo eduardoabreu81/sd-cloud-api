@@ -13,12 +13,12 @@ import time
 
 from .. import http
 from ..errors import CloudError, Interrupted
-from .base import Provider, Result, media_fields, require_images, wire_args
-from .schema import convert, rename, tabs_for
+from .base import Provider, Result, media_fields, result_from, wire_args
+from .schema import convert, is_video_category, rename, tabs_for
 
 API = "https://api.wavespeed.ai"
 LABEL = "WaveSpeed"
-KINDS = {"text-to-image", "image-to-image"}
+KINDS = {"text-to-image", "image-to-image", "text-to-video", "image-to-video"}
 DROP = {"enable_sync_mode", "enable_base64_output", "webhook", "standard_webhook"}
 RUNNING = {"created", "processing", "queued", "pending", "starting"}
 FAILED = {"failed", "cancelled", "canceled", "timeout", "deleted"}
@@ -42,7 +42,14 @@ def readable_title(model_id: str) -> str:
     model id again as its name, which reads badly in the dropdown."""
     parts = [p for p in model_id.split("/")[1:] if p not in ("text-to-image", "image-to-image")] or [model_id]
     words = " ".join(parts).replace("-", " ").replace("_", " ").split()
-    return " ".join(w.upper() if re.fullmatch(r"\d+[a-z]", w) else w[:1].upper() + w[1:] for w in words)
+    def word(w):
+        if re.fullmatch(r"\d+p", w, re.I):      # 480p
+            return w.lower()
+        if re.fullmatch(r"\d+[a-z]|[a-z]2[a-z]", w, re.I):  # 4B, T2V, I2V
+            return w.upper()
+        return w[:1].upper() + w[1:]
+
+    return " ".join(word(w) for w in words)
 
 
 def _title(entry: dict, model_id: str) -> str:
@@ -77,9 +84,16 @@ def normalize(entry: dict) -> dict | None:
     model = {"endpoint_id": model_id, "title": _title(entry, model_id), "lab": model_id.split("/")[0],
              "category": entry["type"], "tabs": tabs_for(entry["type"], inputs),
              "description": " ".join(str(entry.get("description") or "").split())[:300], "inputs": inputs}
+    video = is_video_category(entry["type"])
+    if video:
+        model["output"] = "video"
     if isinstance(price, (int, float)) and price > 0:
-        model["pricing"] = f"${price} base price per run (WaveSpeed; options can change it)"
-        model["price"] = {"kind": "image", "usd": float(price)}
+        if video:  # for video the base price is per second (checked against the balance, 21-12-2026)
+            model["pricing"] = f"${price} per second of video (WaveSpeed base price; options can change it)"
+            model["price"] = {"kind": "per_second", "usd": float(price)}
+        else:
+            model["pricing"] = f"${price} base price per run (WaveSpeed; options can change it)"
+            model["price"] = {"kind": "image", "usd": float(price)}
     return model
 
 
@@ -157,17 +171,17 @@ class Client:
             self.sleep(self.poll_interval)
         if on_status:
             on_status("downloading", None)
-        images = []
+        files = []
         for item in state.get("outputs") or []:
             link = item.get("url") if isinstance(item, dict) else item
             if not isinstance(link, str):
                 continue
             if http.is_data_uri(link):
-                images.append(http.split_data_uri(link)[1])
+                files.append(http.split_data_uri(link)[1])
             else:
-                r = self.session.get(link, headers={"User-Agent": http.USER_AGENT}, timeout=180)
-                images.append(http.check(r, LABEL, "send the picture").content)
-        return Result(images=require_images(images, title))
+                r = self.session.get(link, headers={"User-Agent": http.USER_AGENT}, timeout=600)
+                files.append(http.check(r, LABEL, "send the result").content)
+        return result_from(model, files, title)
 
 
 PROVIDER = Provider(

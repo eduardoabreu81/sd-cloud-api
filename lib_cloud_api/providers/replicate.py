@@ -12,12 +12,13 @@ import time
 
 from .. import http
 from ..errors import CloudError, Interrupted
-from .base import Provider, Result, media_fields, require_images, wire_args
-from .schema import convert, rename, tabs_for
+from .base import Provider, Result, media_fields, result_from, wire_args
+from .schema import convert, is_video_category, rename, tabs_for
 
 API = "https://api.replicate.com"
 LABEL = "Replicate"
-COLLECTIONS = {"text-to-image": "text-to-image", "image-editing": "image-to-image"}
+COLLECTIONS = {"text-to-image": "text-to-image", "image-editing": "image-to-image", "text-to-video": "text-to-video",
+               "image-to-video": "image-to-video"}
 DATA_URI_LIMIT = 256 * 1024
 HINTS = {402: "Replicate says the account has no credit left (402): {detail}. Add credit at "
               "https://replicate.com/account/billing.",
@@ -50,13 +51,16 @@ def normalize(model: dict, category: str) -> dict | None:
     inputs = rename([convert(name, prop, name in required, resolve) for name, prop in props])
     endpoint = f"{model['owner']}/{model['name']}"
     official = bool(model.get("is_official"))
-    return {"endpoint_id": endpoint, "title": model["name"], "lab": model["owner"], "category": category,
+    out = {"endpoint_id": endpoint, "title": model["name"], "lab": model["owner"], "category": category,
             "tabs": tabs_for(category, inputs), "official": official,
             "version": (model.get("latest_version") or {}).get("id", ""),
             "description": " ".join(str(model.get("description") or "").split())[:300],
             "pricing": (f"Official model: priced per output on https://replicate.com/{endpoint}" if official else
                         f"Billed by GPU time; see https://replicate.com/{endpoint}"),
             "featured": official, "inputs": inputs}
+    if is_video_category(category):
+        out["output"] = "video"
+    return out
 
 
 def fetch(key: str | None, session=None) -> dict:
@@ -126,7 +130,7 @@ class Client:
         headers = {"User-Agent": http.USER_AGENT}
         if url.startswith(self.root):  # files served by the API itself need the token
             headers["Authorization"] = self.headers["Authorization"]
-        return http.check(self.session.get(url, headers=headers, timeout=180), LABEL, "send the picture").content
+        return http.check(self.session.get(url, headers=headers, timeout=600), LABEL, "send the result").content
 
     def run(self, model: dict, args: dict, *, on_status=None, should_stop=None) -> Result:
         title = model.get("title", model["endpoint_id"])
@@ -156,8 +160,7 @@ class Client:
             on_status("downloading", None)
         output = prediction.get("output")
         urls = output if isinstance(output, list) else [output]
-        images = [self.download(u) for u in urls if isinstance(u, str)]
-        return Result(images=require_images(images, title))
+        return result_from(model, [self.download(u) for u in urls if isinstance(u, str)], title)
 
     def cancel(self, links: dict) -> None:
         if links.get("cancel"):

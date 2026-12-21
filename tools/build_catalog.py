@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/fal_catalog.json: the fal.ai image models this extension offers.
+"""Build data/fal_catalog.json: the fal.ai image and video models this extension offers.
 
 The source is the model registry published by ComfyUI-fal-API
 (https://github.com/gokayfem/ComfyUI-fal-API, Apache-2.0), which distills the fal.ai
@@ -22,8 +22,9 @@ import urllib.request
 REPO_RAW = "https://raw.githubusercontent.com/gokayfem/ComfyUI-fal-API/main/data/"
 REGISTRY_URL = REPO_RAW + "fal_registry.json"
 FEATURED_URL = REPO_RAW + "featured_models.json"
-CATEGORIES = ("text-to-image", "image-to-image")
-IMAGE_OUTPUTS = ("images", "image")
+CATEGORIES = ("text-to-image", "image-to-image", "text-to-video", "image-to-video")
+OUTPUTS = {"text-to-image": ("images", "image"), "image-to-image": ("images", "image"),
+           "text-to-video": ("video",), "image-to-video": ("video",)}
 MODEL_KEYS = ("endpoint_id", "title", "category", "lab", "family", "description", "pricing", "published_at")
 INPUT_KEYS = ("name", "type", "required", "default", "enum", "min", "max", "description", "media_kind",
               "is_list", "multiline", "has_custom_size", "suggestions")
@@ -71,6 +72,8 @@ def compact_model(raw, featured):
             out[key] = value
     if raw["endpoint_id"] in featured:
         out["featured"] = True
+    if raw.get("category", "").endswith("-to-video"):
+        out["output"] = "video"
     out["inputs"] = [compact_input(i) for i in raw.get("inputs", []) if i.get("name")]
     return out
 
@@ -82,7 +85,7 @@ def build(registry, featured_doc):
         for m in registry.get("models", [])
         if m.get("category") in CATEGORIES
         and not m.get("deprecated")
-        and m.get("output_kind") in IMAGE_OUTPUTS
+        and m.get("output_kind") in OUTPUTS[m["category"]]
         and m.get("endpoint_id")
     ]
     models.sort(key=lambda m: m["endpoint_id"])

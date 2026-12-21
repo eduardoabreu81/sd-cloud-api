@@ -122,16 +122,21 @@ class FalClient:
     def download(self, url: str) -> bytes:
         if url.startswith("data:"):
             return base64.b64decode(url.split(",", 1)[1])
-        r = self.session.get(url, headers={"User-Agent": USER_AGENT}, timeout=180)
-        return _check(r, "send the picture").content
+        r = self.session.get(url, headers={"User-Agent": USER_AGENT}, timeout=600)
+        return _check(r, "send the result").content
 
 
-def output_images(result: dict) -> list[dict]:
+def output_images(result: dict, plural: str = "images", single: str = "image") -> list[dict]:
     """The pictures in a model's output: an `images` list, or a single `image` object."""
-    images = result.get("images")
+    images = result.get(plural)
     if isinstance(images, list):
         return [i for i in images if isinstance(i, dict) and i.get("url")]
-    image = result.get("image")
+    image = result.get(single)
     if isinstance(image, dict) and image.get("url"):
         return [image]
     return []
+
+
+def output_videos(result: dict) -> list[dict]:
+    """The videos in a model's output: a `video` object, or a `videos` list."""
+    return output_images(result, "videos", "video")

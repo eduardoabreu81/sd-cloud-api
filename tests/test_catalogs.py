@@ -44,8 +44,10 @@ def test_remote_catalogs_start_empty_and_downloads_win(tmp_path, monkeypatch):
                                                 "tabs": ["txt2img"], "inputs": [{"name": "prompt"}]}]}
     cat = save_downloaded("wavespeed", doc)
     assert cat.source == "downloaded" and cat.get("a/b")["title"] == "B"
-    save_downloaded("openrouter", {"models": []})
+    save_downloaded("openrouter", {"built_at": "2099-01-01T00:00:00Z", "models": []})
     assert load_catalog("openrouter").source == "downloaded"
+    save_downloaded("openrouter", {"built_at": "2000-01-01T00:00:00Z", "models": []})
+    assert load_catalog("openrouter").source == "bundled"  # an older download does not hide a newer shipped list
     assert json.loads((tmp_path / "wavespeed_catalog.json").read_text(encoding="utf-8"))["models"]
 
 

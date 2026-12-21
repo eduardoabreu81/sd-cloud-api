@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from . import infotext, keychain, media, providers
+from . import infotext, keychain, media, providers, video
 from .catalog import load_catalog
 from .errors import CloudError
 from .layout import apply_layout
@@ -391,6 +391,7 @@ def run(p, job: Job):
     settings = _settings_args(model)
     state.job_count = p.n_iter
     out, texts, seeds, prompts, negatives = [], [], [], [], []
+    video_paths = []
     size = p.batch_size
 
     for n in range(p.n_iter):
@@ -400,7 +401,7 @@ def run(p, job: Job):
         p.prompts = p.all_prompts[n * size:(n + 1) * size]
         p.negative_prompts = p.all_negative_prompts[n * size:(n + 1) * size]
         p.seeds = p.all_seeds[n * size:(n + 1) * size]
-        made = []
+        made, clips = [], []
         for prompt, negative, group_seed, count in _groups(p.prompts, p.negative_prompts, p.seeds):
             f = ForgeInputs(tab=tab, prompt=prompt, negative_prompt=negative, width=p.width, height=p.height,
                             seed=group_seed, batch_size=count, steps=p.steps, cfg_scale=p.cfg_scale,
@@ -439,6 +440,9 @@ def run(p, job: Job):
                 for data in result.images:
                     made.append((media.from_bytes(data), prompt, negative,
                                  returned_seed if returned_seed is not None else group_seed, request))
+                for data in result.videos:
+                    clips.append((data, prompt, negative,
+                                  returned_seed if returned_seed is not None else group_seed, request))
 
         for index, (img, prompt, negative, pic_seed, request) in enumerate(made):
             pp = _postprocess_args(scripts, img, index)
@@ -455,10 +459,26 @@ def run(p, job: Job):
             seeds.append(pic_seed)
             prompts.append(prompt)
             negatives.append(negative)
+        for data, prompt, negative, clip_seed, request in clips:
+            poster = video.first_frame(data)
+            width, height = poster.size if poster is not None else (p.width, p.height)
+            text = infotext.build(prompt=prompt, negative_prompt=negative, width=width, height=height, seed=clip_seed,
+                                  provider=provider.id, endpoint=model["endpoint_id"], title=title,
+                                  options={**options, **extra}, request=request, output="video")
+            folder = getattr(opts, "outdir_samples", "") or getattr(opts, "outdir_videos", "") or p.outpath_samples
+            path = video.save(data, folder, seed=clip_seed, info=text, save_txt=bool(getattr(opts, "save_txt", False)))
+            log(f"{title}: video saved to {path}")
+            video_paths.append(path)
+            if poster is not None:  # the first frame stands for the clip in the gallery and in PNG Info
+                out.append(poster)
+                texts.append(text)
+                seeds.append(clip_seed)
+                prompts.append(prompt)
+                negatives.append(negative)
         state.nextjob()
 
     first = 0
-    if len(out) > 1 and opts.return_grid and not getattr(p, "do_not_save_grid", False):
+    if len(out) > 1 and opts.return_grid and not getattr(p, "do_not_save_grid", False) and not video_paths:
         grid = images.image_grid(out, p.batch_size)
         if opts.grid_save:
             images.save_image(grid, p.outpath_grids, "grid", seeds[0], prompts[0], opts.grid_format, info=texts[0],
@@ -469,6 +489,8 @@ def run(p, job: Job):
     res = processing.Processed(p, out, seeds[0] if seeds else seed, texts[0] if texts else "",
                                all_prompts=prompts or None, all_negative_prompts=negatives or None,
                                all_seeds=seeds or None, index_of_first_image=first, infotexts=texts)
+    if video_paths:
+        res.video_path = video_paths[0]  # Forge Neo shows its video player in place of the gallery
     if p.scripts is not None:
         p.scripts.postprocess(p, res)
     return res
@@ -511,8 +533,10 @@ def add_routes(app) -> None:
             return {"usd": None, "confirm": False, "message": "", "images": 0}
         tab = "img2img" if payload.get("tab") == "img2img" else "txt2img"
         dropdowns = payload.get("dropdowns") or []
-        plan_dropdowns = by_kind(plan_slots(model, tab))["dropdown"]
-        options = {s.name: v for s, v in zip(plan_dropdowns, dropdowns) if v not in (None, "", "(model default)")}
+        toggles = payload.get("toggles") or []
+        slots = by_kind(plan_slots(model, tab))
+        options = {s.name: v for s, v in zip(slots["dropdown"], dropdowns) if v not in (None, "", "(model default)")}
+        options.update({s.name: bool(v) for s, v in zip(slots["toggle"], toggles) if isinstance(v, bool)})
         return run_estimate(model, catalog.price(model["endpoint_id"]), tab=tab,
                             width=int(payload.get("width") or 1024), height=int(payload.get("height") or 1024),
                             batch_size=int(payload.get("batch_size") or 1), batch_count=int(payload.get("batch_count") or 1),

@@ -8,6 +8,7 @@ PROVIDER_KEY = "Cloud provider"
 MODEL_KEY = "Cloud model"
 OPTIONS_KEY = "Cloud options"
 REQUEST_KEY = "Cloud request"
+OUTPUT_KEY = "Cloud output"
 _SKIP_IN_REQUEST = ("prompt", "negative_prompt")
 
 
@@ -24,7 +25,7 @@ def _compact(value) -> str:
 
 
 def build(*, prompt: str, negative_prompt: str, width: int, height: int, seed, provider: str, endpoint: str,
-          title: str, options: dict, request: dict) -> str:
+          title: str, options: dict, request: dict, output: str = "image") -> str:
     """Infotext for one cloud picture.
 
     `options` are what the person chose beyond Forge's controls (model options and Advanced JSON): PNG Info puts them
@@ -36,6 +37,8 @@ def build(*, prompt: str, negative_prompt: str, width: int, height: int, seed, p
     params["Model"] = title
     params[PROVIDER_KEY] = provider
     params[MODEL_KEY] = endpoint
+    if output == "video":
+        params[OUTPUT_KEY] = "video"
     if options:
         params[OPTIONS_KEY] = _compact(options)
     shown = {k: v for k, v in request.items() if k not in _SKIP_IN_REQUEST and not _is_picture(v)}

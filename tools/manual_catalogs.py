@@ -42,7 +42,34 @@ def google_model(model_id, title, *, resolutions, prices, ratios=RATIOS, note=""
             "price": price, "inputs": inputs}
 
 
+OMNI_RATES = [[["360p"], 0.02317], [["720p"], 0.0695], [["1080p"], 0.10426], [["4k"], 0.20851]]
+
+
+def omni_model(model_id, title, *, featured=False, deprecated=False, note=""):
+    """Gemini Omni Flash, the Gemini API's video model (Veo was shut down there on 22-10-2026). Billed by output
+    video tokens at $12 per million: 1,931 tokens a second at 360p, 5,792 at 720p, 8,688 at 1080p, 17,376 at 4K."""
+    inputs = [PROMPT,
+              {"name": "image_url", "type": "string", "media_kind": "image",
+               "description": "Starting picture (from img2img)"},
+              {"name": "last_frame", "type": "string", "media_kind": "image",
+               "description": "Last frame: with the img2img picture, the clip runs from one to the other (3 to 10 s)"},
+              {"name": "aspect_ratio", "type": "enum", "enum": ["16:9", "9:16"], "default": "16:9"},
+              {"name": "resolution", "type": "enum", "enum": ["360p", "720p", "1080p", "4k"], "default": "720p",
+               "description": "1080p and 4K are upscaled"},
+              {"name": "duration", "type": "enum", "enum": list(range(3, 16)), "default": 5,
+               "description": "Length of the clip in seconds"}]
+    text = ", ".join(f"${usd}/s at {tags[0]}" for tags, usd in OMNI_RATES)
+    return {"endpoint_id": model_id, "title": title, "lab": "Google", "category": "text-to-video", "tabs": BOTH,
+            "output": "video", "featured": featured, "deprecated": deprecated, "description": note,
+            "pricing": f"{text}, native audio included (Google's pricing page, 2026-12-21)",
+            "price": {"kind": "per_second", "rates": OMNI_RATES}, "inputs": inputs}
+
+
 GOOGLE = [
+    omni_model("gemini-omni-1.2-flash", "Gemini Omni 1.2 Flash", featured=True,
+               note="Gemini API video model: 3 to 15 s with native audio, 16:9 or 9:16"),
+    omni_model("gemini-omni-1.1-flash", "Gemini Omni 1.1 Flash (deprecated)", deprecated=True,
+               note="Google routes it to Gemini Omni 1.2 Flash at that model's rates"),
     google_model("gemini-nano-banana-3", "Nano Banana 3", resolutions=["1K", "2K", "4K", "8K"],
                  prices={"1K": 0.0336, "2K": 0.0504, "4K": 0.113, "8K": 0.3402}, note="Newest Gemini image model",
                  featured=True),

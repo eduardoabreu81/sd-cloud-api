@@ -64,6 +64,59 @@ def _multipliers(text: str) -> dict[str, float]:
     return out
 
 
+_VIDEO_RES = re.compile(r"\b(\d{3,4}p|\d(?:\.\d)?k)\b", re.I)
+_EXAMPLE = re.compile(r"for example|for \$\s*\d|\b(?:a|an|one)\s+\d+(?:\.\d+)?[- ]?(?:s|sec|second)s?\b|"
+                      r"\b\d+(?:\.\d+)?[- ]?(?:s|sec|second)s?\s+(?:\d{3,4}p\s+)?(?:video|clip)", re.I)
+_PER_SECOND = re.compile(r"/\s*s(?:ec(?:ond)?)?\b|per\s+second|each second|every second", re.I)
+
+
+def parse_video_pricing(text: str | None) -> dict | None:
+    """Per-second video prices from a note: {"kind": "per_second", "rates": [[tags, usd], ...]} with tags such as
+    "720p", "audio", "no audio", or None when the note prices otherwise (per megapixel, per clip) or not at all.
+    Example totals ("A 5-second video costs $0.25") are skipped. Each price takes the resolution named nearest to
+    it in its sentence."""
+    if not text:
+        return None
+    note = " ".join(str(text).split())
+    if not _PER_SECOND.search(note) or re.search(r"megapixel|\bMP\b", note, re.I):
+        return None
+    rates = []
+    for sentence in re.split(r"(?<=[.;])\s+", note):
+        if _EXAMPLE.search(sentence):
+            continue
+        prices = list(re.finditer(r"\$\s*" + _NUM, sentence))
+        labels = list(_VIDEO_RES.finditer(sentence))
+        for k, match in enumerate(prices):
+            limit = prices[k + 1].start() if k + 1 < len(prices) else len(sentence)
+            # a resolution right after the price ("$0.05 per second at 480p") is its own unless a comma starts
+            # another clause first ("$0.05, and at 720p ..."); otherwise the last one named before it
+            after = next((lb for lb in labels if match.end() <= lb.start() < limit
+                          and "," not in sentence[match.end():lb.start()]), None)
+            before = [lb for lb in labels if lb.end() <= match.start()]
+            label = after or (before[-1] if before else None)
+            tags = [label.group(1).lower()] if label else []
+            near = sentence[match.end():limit][:40].lower()
+            if "without audio" in near or "no audio" in near:
+                tags.append("no audio")
+            elif re.search(r"\bwith\b(?!out)", near):
+                tags.append("audio")
+            rates.append([tags, float(match.group(1))])
+    if not rates:
+        return None
+    return {"kind": "per_second", "rates": rates}
+
+
+def video_seconds(args: dict, model: dict | None = None) -> float | None:
+    """The clip length a request asks for: duration as 5, "5", "8s" or "5.5"; else the model's default."""
+    value = (args or {}).get("duration")
+    if value is None and model:
+        value = next((i.get("default") for i in model.get("inputs", []) if i.get("name") == "duration"), None)
+    if value is None:
+        return None
+    match = re.match(r"\s*(\d+(?:\.\d+)?)", str(value))
+    return float(match.group(1)) if match else None
+
+
 def parse_pricing(text: str | None) -> dict | None:
     """Recognised pricing forms as a dict, or None when the note gives no usable rate."""
     if not text:
@@ -138,6 +191,8 @@ def estimate(price: dict | None, *, width: int, height: int, images: int, calls:
         return None
     calls = calls or images
     args = args or {}
+    if price["kind"] == "per_second":
+        return _per_second(price, args) * images if _per_second(price, args) is not None else None
     megapixels = width * height / 1e6
     resolution = args.get("resolution")
     long_side = max(width, height)
@@ -169,12 +224,41 @@ def estimate(price: dict | None, *, width: int, height: int, images: int, calls:
     return None
 
 
-def _by_tags(table: list, args: dict, resolution: str | None) -> float:
+def _per_second(price: dict, args: dict) -> float | None:
+    """USD for one clip: the rate for its resolution and audio choice, times its length. `args` carry the effective
+    values, the duration (seconds) included under "duration"."""
+    seconds = video_seconds(args)
+    if not seconds:
+        return None
+    if "usd" in price:
+        return price["usd"] * seconds
+    rates = price.get("rates") or []
+    if not rates:
+        return None
+    wanted = set()
+    if args.get("resolution"):
+        asked = str(args["resolution"]).strip().lower()
+        listed = {t for tags, _ in rates for t in tags if _VIDEO_RES.fullmatch(t)}
+        every_row_has_one = all(any(_VIDEO_RES.fullmatch(t) for t in tags) for tags, _ in rates)
+        if asked not in listed and listed and every_row_has_one:  # the nearest listed one at or above it
+            # (rows without a resolution are the base rate, which covers the unlisted ones)
+            px = resolution_px(asked) or 0
+            above = sorted((resolution_px(t) or 0, t) for t in listed if (resolution_px(t) or 0) >= px)
+            asked = above[0][1] if above else max(listed, key=lambda t: resolution_px(t) or 0)
+        wanted.add(asked)
+    audio = args.get("generate_audio")
+    if isinstance(audio, bool):
+        wanted.add("audio" if audio else "no audio")
+    return _by_tags(rates, {}, None, wanted) * seconds
+
+
+def _by_tags(table: list, args: dict, resolution: str | None, wanted: set | None = None) -> float:
     """OpenRouter-style variant prices: [[tags, usd], ...] with tags like ["high", "2k"]. The most specific line
     whose tags all match the request wins; failing that, the lines matching the most tags, dearest first."""
-    wanted = {str(v).strip().lower() for v in args.values() if isinstance(v, str)}
-    if resolution:
-        wanted.add(_norm_res(resolution).lower())
+    if wanted is None:
+        wanted = {str(v).strip().lower() for v in args.values() if isinstance(v, str)}
+        if resolution:
+            wanted.add(_norm_res(resolution).lower())
     exact = [(len(tags), usd) for tags, usd in table if set(tags) <= wanted]
     if exact:
         top = max(n for n, _ in exact)
@@ -182,6 +266,20 @@ def _by_tags(table: list, args: dict, resolution: str | None) -> float:
     scored = [(len(set(tags) & wanted), usd) for tags, usd in table]
     top = max(n for n, _ in scored)
     return max(usd for n, usd in scored if n == top)
+
+
+def describe_price(price: dict | None) -> str:
+    """A short text for a structured price, used where the model has no pricing note of its own."""
+    if not price:
+        return ""
+    if price.get("kind") == "per_second":
+        if "usd" in price:
+            return f"{money(price['usd'])} per second of video"
+        parts = []
+        for tags, usd in price.get("rates") or []:
+            parts.append(f"{money(usd)}/s" + (f" ({', '.join(tags)})" if tags else ""))
+        return "per second of video: " + ", ".join(parts[:6])
+    return ""
 
 
 def money(usd: float) -> str:

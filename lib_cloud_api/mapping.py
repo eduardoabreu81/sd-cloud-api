@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass, field
 
 from .pricing import resolution_px
@@ -85,6 +86,13 @@ class Slot:
     step: float | None = None
     required: bool = False
     is_list: bool = False
+    typed: dict = field(default_factory=dict)   # dropdown text -> the model's own value (5 for "5")
+    always: bool = False                         # sent even when it equals the default
+
+
+# sent even at their default: the provider's own default may differ from the one shown (a clip's length sets its
+# price, and the estimate counts the length on screen)
+ALWAYS_SENT = frozenset({"duration"})
 
 
 @dataclass
@@ -167,11 +175,15 @@ def nearest_size(choices, width: int, height: int) -> str | None:
     return best
 
 
-def resolution_choice(choices, long_side: int) -> str | None:
-    """The smallest resolution label that covers the long side, else the largest one."""
+def resolution_choice(choices, long_side: int, short_side: int | None = None) -> str | None:
+    """The smallest resolution label that covers the size, else the largest one. Video labels ("720p") name the
+    short side; the others ("2K") the long side."""
+    def need(choice):
+        return short_side if short_side and re.fullmatch(r"\s*\d{3,4}p\s*", str(choice), re.I) else long_side
+
     priced = sorted((px, c) for c in choices if (px := resolution_px(c)))
     for px, choice in priced:
-        if px >= long_side:
+        if px >= need(choice):
             return choice
     return priced[-1][1] if priced else None
 
@@ -224,7 +236,7 @@ def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
             args["aspect_ratio"] = ratio
             size.append(f"aspect_ratio {ratio}")
     if "resolution" in by and by["resolution"].get("enum"):
-        res = resolution_choice(by["resolution"]["enum"], max(f.width, f.height))
+        res = resolution_choice(by["resolution"]["enum"], max(f.width, f.height), min(f.width, f.height))
         if res:
             args["resolution"] = res
             size.append(f"resolution {res}")
@@ -325,6 +337,9 @@ def usable_in(model: dict, tab: str) -> bool:
     probe = ForgeInputs(tab=tab, init_images=1, extra_images=1, has_mask=True)
     if "tabs" in model:  # catalogs that say where each model works (one model that both makes and edits)
         return tab in model["tabs"] and not map_native(model, probe).missing
+    if category in ("text-to-video", "image-to-video"):  # catalogs without "tabs" (fal)
+        wanted = "text-to-video" if tab == "txt2img" else "image-to-video"
+        return category == wanted and not map_native(model, probe).missing
     if tab == "txt2img":
         return category == "text-to-image" and not map_native(model, probe).missing
     if category == "image-to-image":
@@ -374,11 +389,14 @@ def _slot_for(inp: dict) -> Slot:
     if typ == "boolean":
         return Slot(kind="toggle", widget="checkbox", default=bool(default), **base)
     if typ == "enum":
-        choices = [str(c) for c in inp.get("enum") or []]
+        raw = list(inp.get("enum") or [])
+        choices = [str(c) for c in raw]
+        typed = {str(c): c for c in raw if not isinstance(c, str)}
         if default is None or str(default) not in choices:
             choices = [DEFAULT_CHOICE, *choices]
             default = DEFAULT_CHOICE
-        return Slot(kind="dropdown", widget="dropdown", choices=choices, default=str(default), **base)
+        return Slot(kind="dropdown", widget="dropdown", choices=choices, default=str(default), typed=typed,
+                    always=name in ALWAYS_SENT and default != DEFAULT_CHOICE, **base)
     if typ in ("integer", "number"):
         lo, hi = inp.get("min"), inp.get("max")
         ranged = isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo < hi
@@ -405,9 +423,9 @@ def slot_args(plan: SlotPlan, values: dict) -> dict:
             continue
         if slot.kind == "number":
             value = int(value) if slot.step == 1 else float(value)
-        if slot.default is not None and value == slot.default:
+        if slot.default is not None and value == slot.default and not slot.always:
             continue
-        out[slot.name] = value
+        out[slot.name] = slot.typed.get(value, value) if isinstance(value, str) else value
     return out
 
 

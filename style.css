@@ -17,6 +17,13 @@
     opacity: 0.8;
 }
 
+/* Image / Video side by side, not stacked */
+.cxa-accordion .cxa-kind .wrap:not(.default) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
 .cxa-accordion .cxa-options {
     padding: 8px;
 }

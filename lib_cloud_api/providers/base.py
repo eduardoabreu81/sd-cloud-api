@@ -22,6 +22,11 @@ class Result:
     images: list = field(default_factory=list)   # picture bytes, in output order
     seed: int | None = None                       # the seed the provider reports, when it reports one
     note: str = ""                                # a line for the console (cost, revised prompt...)
+    videos: list = field(default_factory=list)   # video bytes (MP4), for video models
+
+
+def is_video(model: dict) -> bool:
+    return model.get("output") == "video"
 
 
 StatusFn = Callable[[str, "int | None"], None]   # phase ("queued", "running", "downloading"), queue position
@@ -82,3 +87,12 @@ def require_images(images: list, title: str) -> list:
     if not images:
         raise CloudError(f"{title} answered without a picture.")
     return images
+
+
+def result_from(model: dict, files: list, title: str, **extra) -> Result:
+    """Downloaded outputs as a Result: videos for a video model, pictures otherwise."""
+    if is_video(model):
+        if not files:
+            raise CloudError(f"{title} answered without a video.")
+        return Result(videos=files, **extra)
+    return Result(images=require_images(files, title), **extra)

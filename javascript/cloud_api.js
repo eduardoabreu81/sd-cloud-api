@@ -71,12 +71,21 @@
         return out;
     }
 
+    function toggleValues(tab) {
+        const out = [];
+        for (let i = 0; i < 6; i++) {
+            const el = app().querySelector(`#script_${tab}_cloud_api_toggle_${i} input[type=checkbox]`);
+            out.push(el && el.offsetParent !== null ? el.checked : null);
+        }
+        return out;
+    }
+
     async function estimate(tab, model) {
         const payload = {
             tab, model,
             width: numberIn(`${tab}_width`), height: numberIn(`${tab}_height`),
             batch_size: numberIn(`${tab}_batch_size`), batch_count: numberIn(`${tab}_batch_count`),
-            dropdowns: dropdownValues(tab),
+            dropdowns: dropdownValues(tab), toggles: toggleValues(tab),
         };
         const r = await fetch("/sd-cloud-api/v1/estimate", {
             method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),

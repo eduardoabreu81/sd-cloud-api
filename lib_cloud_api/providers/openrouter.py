@@ -1,16 +1,24 @@
-"""OpenRouter: one key for many labs' image models, through POST /api/v1/images (synchronous).
+"""OpenRouter: one key for many labs' image and video models.
 
-Catalog: GET /api/v1/images/models lists each model's supported_parameters (enum, range or boolean descriptors)
-and GET /api/v1/images/models/{id}/endpoints its prices; both answer without a key. Docs:
-https://openrouter.ai/docs/guides/overview/multimodal/image-generation.md
+Pictures: POST /api/v1/images (synchronous). Catalog: GET /api/v1/images/models lists each model's
+supported_parameters (enum, range or boolean descriptors) and GET /api/v1/images/models/{id}/endpoints its prices;
+both answer without a key. Docs: https://openrouter.ai/docs/guides/overview/multimodal/image-generation.md
+
+Videos: POST /api/v1/videos answers 202 with a job id; GET /api/v1/videos/{id} reports pending, in_progress,
+completed, failed, cancelled or expired; the clip comes from the job's unsigned_urls with the key. There is no
+cancel. GET /api/v1/videos/models (no key) lists durations, resolutions, aspect ratios, frame images and
+pricing_skus per second. Docs (checked 21-12-2026): https://openrouter.ai/docs/api-reference/videos
 """
 
 from __future__ import annotations
 
+import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .. import http
-from .base import Provider, Result, require_images, wire_args
+from ..errors import CloudError, Interrupted
+from .base import Provider, Result, is_video, require_images, result_from, wire_args
 
 API = "https://openrouter.ai"
 LABEL = "OpenRouter"
@@ -98,6 +106,85 @@ def normalize(entry: dict, endpoints: list | None = None) -> dict:
     return model
 
 
+def video_price(skus: dict) -> tuple[dict | None, str]:
+    """(per-second price, note) from a video model's pricing_skus, e.g. {"video_output_seconds_720p": "0.08",
+    "duration_seconds_with_audio": "0.4", "cents_per_second_output_high_1080p": "22"}. Prices in cents are turned
+    into dollars. Lines for inputs, references and long clips do not apply to a plain generation and are left out;
+    token prices give no estimate."""
+    rates = []
+    for name, value in (skus or {}).items():
+        key = name.lower()
+        if "second" not in key or any(word in key for word in ("input", "reference", "long_")):
+            continue
+        try:
+            usd = float(value) / (100 if key.startswith("cents") else 1)
+        except (TypeError, ValueError):
+            continue
+        tags = re.findall(r"(\d{3,4}p|\dk)", key)
+        tags += [q for q in ("low", "high") if f"_{q}_" in f"_{key}_"]
+        if "without_audio" in key or "no_audio" in key:
+            tags.append("no audio")
+        elif "with_audio" in key or key.endswith("_audio"):
+            tags.append("audio")
+        rates.append([tags, round(usd, 6)])
+    if not rates:
+        return None, ""
+    note = ", ".join(f"${usd:g}/s" + (f" {' '.join(tags)}" if tags else "") for tags, usd in rates)
+    return {"kind": "per_second", "rates": rates}, f"Per second of video: {note}"
+
+
+def normalize_video(entry: dict) -> dict | None:
+    required = {str(m).lower() for m in entry.get("required_input_modalities") or []}
+    tasks = entry.get("supported_tasks") or ["generate"]
+    if "generate" not in tasks or required & {"video", "audio"}:
+        return None  # edits, extensions and talking avatars need inputs Forge does not have
+    frames = set(entry.get("supported_frame_images") or [])
+    modalities = {str((m or {}).get("type", m)).lower() for m in entry.get("input_modalities") or []}
+    inputs = [{"name": "prompt", "type": "string", "required": "text" in required or not required, "multiline": True}]
+    if "first_frame" in frames:
+        inputs.append({"name": "image_url", "type": "string", "media_kind": "image", "wire": "first_frame",
+                       "required": "image" in required, "description": "First frame of the clip"})
+    elif "image" in modalities:
+        inputs.append({"name": "reference_image_urls", "type": "array", "media_kind": "image", "is_list": True,
+                       "wire": "input_references", "required": "image" in required,
+                       "description": "Reference pictures"})
+    if "last_frame" in frames:
+        inputs.append({"name": "last_frame", "type": "string", "media_kind": "image", "wire": "last_frame",
+                       "description": "Last frame of the clip"})
+    if entry.get("supported_aspect_ratios"):
+        inputs.append({"name": "aspect_ratio", "type": "enum", "enum": [str(v) for v in entry["supported_aspect_ratios"]]})
+    if entry.get("supported_resolutions"):
+        inp = {"name": "resolution", "type": "enum", "enum": [str(v) for v in entry["supported_resolutions"]]}
+        if entry.get("default_resolution"):
+            inp["default"] = str(entry["default_resolution"])
+        inputs.append(inp)
+    elif entry.get("supported_sizes"):
+        inputs.append({"name": "image_size", "type": "enum", "enum": [str(v) for v in entry["supported_sizes"]],
+                       "wire": "size"})
+    durations = [d for d in entry.get("supported_durations") or [] if isinstance(d, (int, float))]
+    if durations:
+        inputs.append({"name": "duration", "type": "enum", "enum": durations, "default": min(durations, key=lambda d: abs(d - 5)),
+                       "description": "Length of the clip in seconds"})
+    if entry.get("generate_audio"):
+        inputs.append({"name": "generate_audio", "type": "boolean", "default": True,
+                       "description": "Generate a soundtrack with the clip"})
+    if entry.get("seed"):
+        inputs.append({"name": "seed", "type": "integer"})
+    name = entry.get("name") or entry["id"]
+    lab, _, title = name.partition(": ") if ": " in name else ("", "", name)
+    image_needed = "image" in required
+    model = {"endpoint_id": entry["id"], "title": title, "lab": lab, "output": "video",
+             "category": "image-to-video" if image_needed else "text-to-video",
+             "tabs": ["img2img"] if image_needed else (["txt2img", "img2img"] if "first_frame" in frames else ["txt2img"]),
+             "description": (entry.get("description") or "")[:300], "inputs": inputs}
+    price, note = video_price(entry.get("pricing_skus"))
+    if note:
+        model["pricing"] = note
+    if price:
+        model["price"] = price
+    return model
+
+
 def fetch(key: str | None, session=None) -> dict:
     session = session or http.session()
     headers = dict(HEADERS)
@@ -118,6 +205,9 @@ def fetch(key: str | None, session=None) -> dict:
     with ThreadPoolExecutor(max_workers=6) as pool:
         priced = list(pool.map(endpoints, listing))
     models = [normalize(m, e) for m, e in zip(listing, priced)]
+    videos = http.check(session.get(f"{root}/api/v1/videos/models", headers=headers, timeout=60), LABEL,
+                        "list its video models").json().get("data") or []
+    models += [m for m in (normalize_video(v) for v in videos if v.get("id")) if m]
     return {"version": 1, "provider": "openrouter", "built_at": http.utc_now(), "source": SOURCE,
             "model_count": len(models), "models": models}
 
@@ -143,7 +233,63 @@ class Client:
         body["response_format"] = "b64_json"
         return body
 
+    def video_body(self, model: dict, args: dict) -> dict:
+        body = wire_args(model, args)
+        frames = []
+        for kind in ("first_frame", "last_frame"):
+            url = body.pop(kind, None)
+            if url:
+                frames.append({"type": "image_url", "image_url": {"url": url}, "frame_type": kind})
+        if frames:
+            body["frame_images"] = frames
+        refs = body.pop("input_references", None)
+        if refs:
+            refs = refs if isinstance(refs, list) else [refs]
+            body["input_references"] = [{"type": "image_url", "image_url": {"url": u}} for u in refs]
+        if not body.get("prompt"):
+            body.pop("prompt", None)
+        body["model"] = model["endpoint_id"]
+        return body
+
+    def run_video(self, model: dict, args: dict, *, on_status=None, should_stop=None, poll: float = 6.0,
+                  sleep=time.sleep, clock=time.monotonic) -> Result:
+        title = model.get("title", model["endpoint_id"])
+        hints = {402: "OpenRouter says the credit does not cover this video (402): {detail}. Add credits at "
+                      "https://openrouter.ai/credits, or ask for a shorter or smaller clip.",
+                 403: "OpenRouter or the model refused the request (403): {detail}"}
+        job = http.check(self.session.post(f"{self.root}/api/v1/videos", json=self.video_body(model, args),
+                                           headers=self.headers, timeout=120), LABEL, "accept the request",
+                         hints).json()
+        if not job.get("id"):
+            raise CloudError("OpenRouter accepted the video request but sent no job id.")
+        url = job.get("polling_url") or f"{self.root}/api/v1/videos/{job['id']}"
+        started = clock()
+        while job.get("status") not in ("completed", "failed", "cancelled", "expired"):
+            if should_stop and should_stop():
+                raise Interrupted("Interrupted: stopped waiting. OpenRouter has no cancel for videos, so the clip "
+                                  "may still finish and be charged.")
+            if clock() - started > self.timeout:
+                raise CloudError(f"No video after {int(self.timeout)} s. OpenRouter has no cancel, so the clip may "
+                                 "still finish and be charged.")
+            if on_status:
+                on_status("queued" if job.get("status") == "pending" else "running", None)
+            sleep(poll)
+            job = http.check(self.session.get(url, headers=self.headers, timeout=60), LABEL, "report the status",
+                             hints).json()
+        if job["status"] != "completed":
+            raise CloudError(f"OpenRouter could not make the video ({job['status']}): {job.get('error') or 'no details'}")
+        if on_status:
+            on_status("downloading", None)
+        links = job.get("unsigned_urls") or [f"{self.root}/api/v1/videos/{job['id']}/content?index=0"]
+        files = [http.check(self.session.get(link, headers=self.headers, timeout=600), LABEL, "send the video").content
+                 for link in links]
+        cost = (job.get("usage") or {}).get("cost")
+        return result_from(model, files, title,
+                           note=f"OpenRouter charged ${cost:.4f}" if isinstance(cost, (int, float)) else "")
+
     def run(self, model: dict, args: dict, *, on_status=None, should_stop=None) -> Result:
+        if is_video(model):
+            return self.run_video(model, args, on_status=on_status, should_stop=should_stop)
         body = self.body(model, args)
         if on_status:
             on_status("running", None)

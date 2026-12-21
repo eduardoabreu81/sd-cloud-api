@@ -19,7 +19,7 @@ if EXT_DIR not in sys.path:
     sys.path.insert(0, EXT_DIR)
 
 from lib_cloud_api import forge, providers  # noqa: E402
-from lib_cloud_api.catalog import Catalog, load_catalog, save_downloaded  # noqa: E402
+from lib_cloud_api.catalog import Catalog, load_catalog, output_kind, save_downloaded  # noqa: E402
 from lib_cloud_api.describe import describe  # noqa: E402
 from lib_cloud_api.errors import CloudError  # noqa: E402
 from lib_cloud_api.layout import layout_format  # noqa: E402
@@ -66,15 +66,29 @@ forge.install_hooks()
 
 
 PROVIDER_CHOICES = [(p.label, p.id) for p in providers.PROVIDERS.values()]
+KIND_CHOICES = [("Image", "image"), ("Video", "video")]
 EMPTY_DESCRIPTION = {"info": "", "mapping": "", "footer": "", "ignored": [], "json_label": "Advanced JSON",
                      "json_help": ""}
 
 
-def _choices(tab: str, provider_id: str) -> list:
-    """(label, "provider:endpoint") for the provider's models usable in the tab."""
+def _choices(tab: str, provider_id: str, kind: str = "image") -> list:
+    """(label, "provider:endpoint") for the provider's models of one kind (image or video) usable in the tab."""
     favs = {e for p, e in map(providers.split_key, forge.favorites()) if p == provider_id}
     return [(Catalog.label(m, m["endpoint_id"] in favs), providers.model_key(provider_id, m["endpoint_id"]))
-            for m in load_catalog(provider_id).models_for(tab, favs)]
+            for m in load_catalog(provider_id).models_for(tab, favs, kind)]
+
+
+def _initial_kind(tab: str) -> str:
+    saved = shared.opts.data.get(f"cloud_api_kind_{tab}")
+    if saved in ("image", "video"):
+        return saved
+    _p, m = _lookup(shared.opts.data.get(f"cloud_api_model_{tab}"))
+    return output_kind(m) if m else "image"
+
+
+def _model_memory(tab: str, provider_id: str, kind: str) -> str:
+    """Where the last model of a provider and kind is kept (images keep the key they had before videos)."""
+    return f"cloud_api_model_{tab}_{provider_id}" + ("_video" if kind == "video" else "")
 
 
 def _initial_provider(tab: str) -> str:
@@ -84,9 +98,10 @@ def _initial_provider(tab: str) -> str:
     return providers.split_key(shared.opts.data.get(f"cloud_api_model_{tab}"))[0]
 
 
-def _initial_model(tab: str, provider_id: str, choices: list, current: str | None = None) -> str | None:
+def _initial_model(tab: str, provider_id: str, choices: list, current: str | None = None,
+                   kind: str = "image") -> str | None:
     keys = [value for _, value in choices]
-    for wanted in (current, shared.opts.data.get(f"cloud_api_model_{tab}_{provider_id}"),
+    for wanted in (current, shared.opts.data.get(_model_memory(tab, provider_id, kind)),
                    shared.opts.data.get(f"cloud_api_model_{tab}")):
         if wanted:
             key = providers.model_key(*providers.split_key(wanted))
@@ -101,9 +116,12 @@ def _lookup(key: str | None):
     return providers.get(provider_id), (load_catalog(provider_id).get(endpoint) if key else None)
 
 
-def _empty_note(provider) -> str:
-    if load_catalog(provider.id).source:
-        return f"No {provider.label} model fits this tab."
+def _empty_note(provider, kind: str = "image") -> str:
+    catalog = load_catalog(provider.id)
+    if catalog.source:
+        if kind == "video" and not any(output_kind(m) == "video" for m in catalog.models):
+            return f"{provider.label} has no video models."
+        return f"No {provider.label} {'video ' if kind == 'video' else ''}model fits this tab."
     if provider.key_for_catalog:
         return (f"**No {provider.label} models yet.** Add your {provider.label} key in Settings → Cloud API, apply, "
                 f"then press {REFRESH} to download the model list.")
@@ -116,8 +134,8 @@ def _key_note(provider) -> str:
     return f"  \n⚠ No {provider.label} key yet: add it in Settings → Cloud API to generate."
 
 
-def _model_label(tab: str, choices: list) -> str:
-    return f"Model · {len(choices)} for {tab}"
+def _model_label(tab: str, choices: list, kind: str = "image") -> str:
+    return f"{'Video model' if kind == 'video' else 'Model'} · {len(choices)} for {tab}"
 
 
 def _state(tab: str, active: bool, key: str | None, ignored: list, layout: str = "") -> str:
@@ -140,10 +158,11 @@ class CloudApiScript(scripts.Script):
         registry = forge.has_preset_registry()
         active0 = forge.current_preset_is_api() if registry else False
         provider0 = _initial_provider(tab)
-        choices = _choices(tab, provider0)
-        model0 = _initial_model(tab, provider0, choices)
+        kind0 = _initial_kind(tab)
+        choices = _choices(tab, provider0, kind0)
+        model0 = _initial_model(tab, provider0, choices, kind=kind0)
         _p0, m0 = _lookup(model0)
-        d0 = describe(m0, tab) if m0 else dict(EMPTY_DESCRIPTION, info=_empty_note(providers.get(provider0)))
+        d0 = describe(m0, tab) if m0 else dict(EMPTY_DESCRIPTION, info=_empty_note(providers.get(provider0), kind0))
         d0 = dict(d0, info=d0["info"] + _key_note(providers.get(provider0)))
         ups0 = updates(plan_slots(m0, tab)) if m0 else [{"visible": False} for _ in range(sum(POOL.values()))]
 
@@ -158,7 +177,9 @@ class CloudApiScript(scripts.Script):
                 with gr.Row(equal_height=True):
                     provider = gr.Dropdown(label="Provider", choices=PROVIDER_CHOICES, value=provider0, scale=1,
                                            min_width=140, elem_id=self.elem_id("provider"))
-                    model = gr.Dropdown(label=_model_label(tab, choices), choices=choices, value=model0,
+                    kind = gr.Radio(label="Output", choices=KIND_CHOICES, value=kind0, scale=1, min_width=190,
+                                    elem_id=self.elem_id("kind"), elem_classes=["cxa-kind"])
+                    model = gr.Dropdown(label=_model_label(tab, choices, kind0), choices=choices, value=model0,
                                         scale=5, elem_id=self.elem_id("model"))
                     favorite = ToolButton(STAR if model0 in forge.favorites() else NO_STAR,
                                           elem_id=self.elem_id("favorite"), tooltip="Favorite: show it first")
@@ -170,10 +191,10 @@ class CloudApiScript(scripts.Script):
                 with gr.Group(elem_classes=["cxa-options"]):
                     gr.Markdown("**Model options**", elem_classes=["cxa-options-title"])
                     k = 0
-                    for kind in ORDER:
-                        with gr.Row(elem_classes=["cxa-slot-row", f"cxa-slots-{kind}"]):
-                            for i in range(POOL[kind]):
-                                slots.append(_slot_component(kind, ups0[k], self.elem_id(f"{kind}_{i}")))
+                    for slot_kind in ORDER:
+                        with gr.Row(elem_classes=["cxa-slot-row", f"cxa-slots-{slot_kind}"]):
+                            for i in range(POOL[slot_kind]):
+                                slots.append(_slot_component(slot_kind, ups0[k], self.elem_id(f"{slot_kind}_{i}")))
                                 k += 1
                 with gr.Accordion(d0["json_label"], open=False, elem_classes=["cxa-json"]) as json_accordion:
                     json_box = gr.Textbox(show_label=False, lines=4, placeholder=d0["json_help"],
@@ -228,13 +249,13 @@ class CloudApiScript(scripts.Script):
 
         model_outputs = [info, mapping, footer, json_accordion, json_box, state, favorite, *slots]
 
-        def describe_model(key, enable_value):
+        def describe_model(key, enable_value, kind_value=None):
             """Updates for model_outputs when the model is `key` (or none)."""
             p, m = _lookup(key)
             if m is None:
                 if not key:  # no model: the provider on screen (on_provider saved it), not the default one
                     p = providers.get(_initial_provider(tab))
-                d = dict(EMPTY_DESCRIPTION, info=_empty_note(p) + _key_note(p))
+                d = dict(EMPTY_DESCRIPTION, info=_empty_note(p, kind_value or _initial_kind(tab)) + _key_note(p))
                 return [d["info"], "", "", gr.update(label=d["json_label"]), gr.update(placeholder=""),
                         _state(tab, is_on_now(enable_value), None, []), gr.update(value=NO_STAR),
                         *[gr.update(visible=False) for _ in slots]]
@@ -248,55 +269,58 @@ class CloudApiScript(scripts.Script):
         def on_model(key, enable_value):
             p, m = _lookup(key)
             if m is not None:
-                forge.remember(**{f"cloud_api_model_{tab}": key, f"cloud_api_model_{tab}_{p.id}": key})
+                forge.remember(**{f"cloud_api_model_{tab}": key, _model_memory(tab, p.id, output_kind(m)): key})
             return describe_model(key, enable_value)
 
         model.change(on_model, inputs=[model, enable], outputs=model_outputs, queue=False, show_progress=False)
 
-        def on_provider(provider_id, current, enable_value):
-            """New provider: its model list, keeping the model already there when it belongs to it (a pasted
-            infotext sets both at once)."""
-            forge.remember(**{f"cloud_api_provider_{tab}": provider_id})
-            options = _choices(tab, provider_id)
-            key = _initial_model(tab, provider_id, options, current)
-            return [gr.update(choices=options, value=key, label=_model_label(tab, options)),
-                    *describe_model(key, enable_value)]
+        def on_provider(provider_id, current, enable_value, kind_value="image"):
+            """New provider or kind: its model list, keeping the model already there when it belongs to it (a pasted
+            infotext sets all three at once)."""
+            kind_value = kind_value if kind_value in ("image", "video") else "image"
+            forge.remember(**{f"cloud_api_provider_{tab}": provider_id, f"cloud_api_kind_{tab}": kind_value})
+            options = _choices(tab, provider_id, kind_value)
+            key = _initial_model(tab, provider_id, options, current, kind_value)
+            return [gr.update(choices=options, value=key, label=_model_label(tab, options, kind_value)),
+                    *describe_model(key, enable_value, kind_value)]
 
-        provider.change(on_provider, inputs=[provider, model, enable], outputs=[model, *model_outputs], queue=False,
-                        show_progress=False)
+        provider.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
+                        queue=False, show_progress=False)
+        kind.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
+                    queue=False, show_progress=False)
 
-        def on_refresh(provider_id, current, enable_value):
+        def on_refresh(provider_id, current, enable_value, kind_value):
             p = providers.get(provider_id)
             key_value = forge.provider_key(p.id)
             if p.fetch is None:
                 gr.Info(f"{p.label}'s model list ships with the extension; nothing to download.")
-                return on_provider(provider_id, current, enable_value)
+                return on_provider(provider_id, current, enable_value, kind_value)
             if p.key_for_catalog and not key_value:
                 gr.Warning(f"Add your {p.label} key in Settings → Cloud API first (and apply the settings).")
-                return on_provider(provider_id, current, enable_value)
+                return on_provider(provider_id, current, enable_value, kind_value)
             try:
                 catalog = save_downloaded(p.id, p.fetch(key_value or None))
             except CloudError as e:
                 gr.Warning(str(e))
-                return on_provider(provider_id, current, enable_value)
+                return on_provider(provider_id, current, enable_value, kind_value)
             except Exception as e:  # network trouble: say it, keep the old list
                 forge.log(f"could not download the {p.label} model list: {e}")
                 gr.Warning(f"Could not download the {p.label} model list: {e}")
-                return on_provider(provider_id, current, enable_value)
+                return on_provider(provider_id, current, enable_value, kind_value)
             gr.Info(f"{p.label}: {len(catalog.models)} models downloaded.")
-            return on_provider(provider_id, current, enable_value)
+            return on_provider(provider_id, current, enable_value, kind_value)
 
-        refresh.click(on_refresh, inputs=[provider, model, enable], outputs=[model, *model_outputs],
+        refresh.click(on_refresh, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
                       show_progress="minimal")
 
-        def on_favorite(key, provider_id):
+        def on_favorite(key, provider_id, kind_value):
             if not key:
                 return gr.update(), gr.update()
             favs = forge.toggle_favorite(key)
-            return (gr.update(choices=_choices(tab, provider_id), value=key),
+            return (gr.update(choices=_choices(tab, provider_id, kind_value), value=key),
                     gr.update(value=STAR if key in favs else NO_STAR))
 
-        favorite.click(on_favorite, inputs=[model, provider], outputs=[model, favorite], queue=False,
+        favorite.click(on_favorite, inputs=[model, provider, kind], outputs=[model, favorite], queue=False,
                        show_progress=False)
 
         def pasted_key(d):
@@ -309,12 +333,14 @@ class CloudApiScript(scripts.Script):
         self.infotext_fields = [
             (provider, lambda d: d.get("Cloud provider") if d.get("Cloud provider") in providers.PROVIDERS else
              ("fal" if d.get("Cloud model") else gr.skip())),
+            (kind, lambda d: ("video" if d.get("Cloud output") == "video" else "image") if d.get("Cloud model")
+             else gr.skip()),
             (model, pasted_key),
             (json_box, lambda d: d.get("Cloud options", "") if d.get("Cloud model") else gr.skip()),
         ]
         # keep these out of ui-config.json: the webui would otherwise put back, at every start, the provider, model
         # and model options that were on screen the first time (and the slots' labels change with each model)
-        for component in (enable, provider, model, json_box, *slots):
+        for component in (enable, provider, kind, model, json_box, *slots):
             component.do_not_save_to_config = True
         return [enable, model, json_box, *slots]
 

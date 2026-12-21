@@ -12,7 +12,9 @@ import re
 PICTURE = re.compile(r"(^|_)(image|images|img|mask|photo|picture|reference|ref)(_|s$|$)", re.I)
 OTHER_MEDIA = re.compile(r"(^|_)(video|audio|music|voice|speech)(_|s$|$)", re.I)
 SINGLE_PICTURE = {"image": "image_url", "input_image": "image_url", "init_image": "image_url",
-                  "image_url": "image_url", "source_image": "image_url"}
+                  "image_url": "image_url", "source_image": "image_url", "start_image": "image_url",
+                  "first_frame": "image_url", "first_frame_image": "image_url", "start_image_url": "image_url",
+                  "first_frame_url": "image_url"}
 LIST_PICTURE = {"images": "image_urls", "input_images": "image_urls", "image_input": "image_urls",
                 "image_urls": "image_urls", "image": "image_urls", "input_image": "image_urls",
                 "reference_images": "reference_image_urls", "reference_image_urls": "reference_image_urls"}
@@ -109,11 +111,18 @@ def rename(inputs: list) -> list:
     return out
 
 
+VIDEO_CATEGORIES = ("text-to-video", "image-to-video")
+
+
+def is_video_category(category: str) -> bool:
+    return category in VIDEO_CATEGORIES
+
+
 def tabs_for(category: str, inputs: list) -> list:
-    """Where a model works: a required picture means img2img only; a text-to-image model with an optional picture
-    field works in both tabs (the img2img picture goes there)."""
+    """Where a model works: a required picture means img2img only; a text-to-image (or text-to-video) model with an
+    optional picture field works in both tabs (the img2img picture goes there)."""
     pictures = [i for i in inputs if i.get("media_kind") == "image" and i["name"] not in ("mask_url",)]
-    if category == "image-to-image" or any(i.get("required") for i in pictures):
+    if category in ("image-to-image", "image-to-video") or any(i.get("required") for i in pictures):
         return ["img2img"]
     if any(i["name"] in MAIN_PICTURES for i in pictures):
         return ["txt2img", "img2img"]
