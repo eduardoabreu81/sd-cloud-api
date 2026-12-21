@@ -127,8 +127,8 @@ Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
 </p>
 
 <p align="center">
-  <img src=".github/images/civitai_results.jpg" width="760" alt="Two pictures made on Civitai with the checkpoint selected in Forge: a girl reading in a cafe (Sam ANIMA Realistic with a LoRA tag) and a red-haired girl with a clear umbrella on a rainy neon street (Illustrij)"/><br/>
-  <sub><i>Both with the checkpoint selected in Forge, paid with blue Buzz. Left: "1girl, reading a book in a cozy cafe, warm window light" with a &lt;lora:…&gt; tag, 8 steps, CFG 1. Right: "1girl, red hair, walking in a rainy city street at night, transparent umbrella, neon lights, reflections", 20 steps, CFG 6.</i></sub>
+  <img src=".github/images/civitai_results.jpg" width="760" alt="Two pictures made on Civitai with the checkpoint selected in Forge: Sakura Matou reading in a cafe (Sam ANIMA Realistic with the sakura-m-fsn LoRA) and a red-haired girl with a clear umbrella on a rainy neon street (Illustrij)"/><br/>
+  <sub><i>Both with the checkpoint selected in Forge, paid with blue Buzz. Left: "1girl, sakura matou, reading a book in a cozy cafe, warm window light, &lt;lora:sakura-m-fsn_v1_epoch40:0.7&gt;", 8 steps, CFG 1. Right: "1girl, red hair, walking in a rainy city street at night, transparent umbrella, neon lights, reflections", 20 steps, CFG 6.</i></sub>
 </p>
 
 ### 🔐 Keys
