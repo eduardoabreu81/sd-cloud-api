@@ -322,3 +322,12 @@ def test_openai_moderation_message():
         Resp(400, {"error": {"message": "Your request was rejected by the safety system.", "code": "moderation_blocked"}})]})
     with pytest.raises(CloudError, match="rejected the request.*safety system"):
         openai.Client("k", 60, session).run(model, {"prompt": "x"})
+
+
+def test_wavespeed_titles_read_well_when_the_api_repeats_the_id():
+    from lib_cloud_api.providers.wavespeed import _title, readable_title
+
+    assert readable_title("wavespeed-ai/flux-2-klein-4b/text-to-image") == "Flux 2 Klein 4B"
+    assert readable_title("alibaba/qwen-image-3.0-pro/edit") == "Qwen Image 3.0 Pro Edit"
+    assert _title({"name": "wavespeed-ai/z-image/turbo"}, "wavespeed-ai/z-image/turbo") == "Z Image Turbo"
+    assert _title({"name": "Z-Image Turbo"}, "wavespeed-ai/z-image/turbo") == "Z-Image Turbo"

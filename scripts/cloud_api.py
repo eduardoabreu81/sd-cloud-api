@@ -232,6 +232,8 @@ class CloudApiScript(scripts.Script):
             """Updates for model_outputs when the model is `key` (or none)."""
             p, m = _lookup(key)
             if m is None:
+                if not key:  # no model: the provider on screen (on_provider saved it), not the default one
+                    p = providers.get(_initial_provider(tab))
                 d = dict(EMPTY_DESCRIPTION, info=_empty_note(p) + _key_note(p))
                 return [d["info"], "", "", gr.update(label=d["json_label"]), gr.update(placeholder=""),
                         _state(tab, is_on_now(enable_value), None, []), gr.update(value=NO_STAR),
@@ -311,6 +313,10 @@ class CloudApiScript(scripts.Script):
             (model, pasted_key),
             (json_box, lambda d: d.get("Cloud options", "") if d.get("Cloud model") else gr.skip()),
         ]
+        # keep these out of ui-config.json: the webui would otherwise put back, at every start, the provider, model
+        # and model options that were on screen the first time (and the slots' labels change with each model)
+        for component in (enable, provider, model, json_box, *slots):
+            component.do_not_save_to_config = True
         return [enable, model, json_box, *slots]
 
     def before_process(self, p, enable, key, json_text, *slot_values):

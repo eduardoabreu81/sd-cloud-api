@@ -8,6 +8,7 @@ interrupted request may still finish and be charged.
 
 from __future__ import annotations
 
+import re
 import time
 
 from .. import http
@@ -36,6 +37,19 @@ def _envelope(response, action: str) -> dict:
 
 # ---- catalog ----
 
+def readable_title(model_id: str) -> str:
+    """'wavespeed-ai/flux-2-klein-4b/text-to-image' -> 'Flux 2 Klein 4B'. The list API gives the
+    model id again as its name, which reads badly in the dropdown."""
+    parts = [p for p in model_id.split("/")[1:] if p not in ("text-to-image", "image-to-image")] or [model_id]
+    words = " ".join(parts).replace("-", " ").replace("_", " ").split()
+    return " ".join(w.upper() if re.fullmatch(r"\d+[a-z]", w) else w[:1].upper() + w[1:] for w in words)
+
+
+def _title(entry: dict, model_id: str) -> str:
+    name = str(entry.get("name") or "").strip()
+    return name if name and name != model_id and "/" not in name else readable_title(model_id)
+
+
 def normalize(entry: dict) -> dict | None:
     if entry.get("type") not in KINDS:
         return None
@@ -60,7 +74,7 @@ def normalize(entry: dict) -> dict | None:
     inputs = rename(inputs)
     model_id = entry["model_id"]
     price = entry.get("base_price")
-    model = {"endpoint_id": model_id, "title": entry.get("name") or model_id, "lab": model_id.split("/")[0],
+    model = {"endpoint_id": model_id, "title": _title(entry, model_id), "lab": model_id.split("/")[0],
              "category": entry["type"], "tabs": tabs_for(entry["type"], inputs),
              "description": " ".join(str(entry.get("description") or "").split())[:300], "inputs": inputs}
     if isinstance(price, (int, float)) and price > 0:
