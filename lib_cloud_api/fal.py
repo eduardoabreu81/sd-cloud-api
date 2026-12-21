@@ -24,7 +24,7 @@ def _detail(response) -> str:
     try:
         body = response.json()
     except ValueError:
-        return (response.text or "").strip()[:300]
+        return (response.text or "").strip()[:600]
     detail = body.get("detail") if isinstance(body, dict) else body
     if isinstance(detail, list):
         parts = []
@@ -37,7 +37,7 @@ def _detail(response) -> str:
         return "; ".join(p for p in parts if p)
     if isinstance(body, dict) and not detail:
         detail = body.get("error") or body.get("message")
-    return str(detail or "").strip()[:300]
+    return str(detail or "").strip()[:600]
 
 
 def _check(response, action: str):
@@ -46,7 +46,7 @@ def _check(response, action: str):
         return response
     detail = _detail(response)
     if code == 401:
-        raise CloudError("fal rejected the API key (401). Check the key in Settings → Cloud API.")
+        raise CloudError(f"fal rejected the API key (401): {detail or 'no details given'}. Check the key in Settings → Cloud API.")
     if code == 403:
         raise CloudError(f"fal refused the request (403): {detail or 'check your balance, spending limit or key permissions'}.")
     if code == 404:

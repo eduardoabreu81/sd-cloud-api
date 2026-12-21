@@ -32,7 +32,7 @@ def json_body(response):
         return None
 
 
-def error_text(response, limit: int = 300) -> str:
+def error_text(response, limit: int = 600) -> str:
     """The most readable message in an error answer: {"error": {"message"}}, {"message"}, {"detail"}..."""
     body = json_body(response)
     if body is None:
@@ -111,7 +111,7 @@ def need_key(provider_label: str, setting: str, env: tuple) -> CloudError:
 
 
 HINTS = {
-    401: "{label} rejected the API key (401). Check the key in Settings → Cloud API.",
+    401: "{label} rejected the API key (401): {detail} Check the key in Settings → Cloud API.",
     402: "{label} says the account has no credit left (402): {detail}",
     403: "{label} refused the request (403): {detail}",
     404: "{label} could not find this model (404): {detail}",

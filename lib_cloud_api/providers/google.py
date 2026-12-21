@@ -57,7 +57,8 @@ class Client:
         answer = http.check(response, LABEL, "generate", {
             400: "Google AI Studio rejected the request (400): {detail}",
             403: "Google AI Studio refused the key (403): {detail}. Check the key and that the Gemini API is on.",
-            429: "Google AI Studio quota reached (429): {detail}"}).json()
+            429: "Google AI Studio quota reached (429). Image models usually need billing turned on for the key's "
+                 "project (aistudio.google.com, Billing). Google says: {detail}"}).json()
         return Result(images=read_images(answer, title), seed=body["generationConfig"].get("seed"))
 
 
