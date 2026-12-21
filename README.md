@@ -142,6 +142,7 @@ Eight providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
 - **Free with Opus**, by default: size, steps and pictures are kept within Opus' free generations, and a note under the picture says what changed. The cost check shows when a Generate would spend Anlas, and your balance
 - NovelAI's terms ask for every generation to be started by a person, so Batch count stays at 1 (Batch size can be up to 4)
 - Based on [sdwebui-nai-api](https://github.com/Metachs/sdwebui-nai-api) by Metachs, updated to NovelAI's current API
+- Built on NovelAI's current API and tested against a local stand-in of it, not yet with a paid account. If something goes wrong with Opus or Anlas, please [open an issue](https://github.com/eduardoabreu81/sd-cloud-api/issues)
 
 ### 🔐 Keys
 
