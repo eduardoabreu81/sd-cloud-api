@@ -73,6 +73,9 @@ def on_ui_settings() -> None:
         "cloud_api_civitai_confirm_above": shared.OptionInfo(
             250, "Civitai: ask before a Generate estimated above this many Buzz", gr.Number,
             {"precision": 0, "minimum": 0}, section=SECTION),
+        "cloud_api_novelai_free": shared.OptionInfo(
+            True, "NovelAI: stay within Opus' free generations (1024x1024 area, 28 steps, one picture)",
+            gr.Checkbox, section=SECTION),
         "cloud_api_process_scripts": shared.OptionInfo(
             "Dynamic Prompts, Wildcards", "Scripts that still prepare the prompt before a cloud generation "
             "(comma-separated words from their titles)", section=SECTION),
@@ -385,6 +388,7 @@ def run(p, job: Job):
     title = model.get("title", job.endpoint)
     tab = "img2img" if hasattr(p, "init_images") else "txt2img"
     plan = plan_slots(model, tab)
+    novelai_extra = _novelai_setup(p, title) if provider.id == "novelai" else None
 
     try:
         extra = parse_json_override(job.json_text)
@@ -452,6 +456,8 @@ def run(p, job: Job):
                 urls = [u for src in wanted for u in sources[src]]
                 args[name] = urls if inputs_by_name(model)[name].get("is_list") else urls[0]
             args.update(layout.args)
+            if novelai_extra:
+                args.update(novelai_extra)
             if civitai_setup is not None:
                 args.update(civitai_setup.extra)
                 if loras:
@@ -475,8 +481,8 @@ def run(p, job: Job):
                                     should_stop=lambda: bool(state.interrupted))
                 if result.note:
                     log(f"{title}: {result.note}")
-                    if provider.id == "civitai":   # Buzz spent, pictures withheld: shown under the picture too
-                        _comment(p, f"Civitai: {result.note}")
+                    if provider.id in ("civitai", "novelai"):   # Buzz spent, sizes changed: under the picture too
+                        _comment(p, f"{provider.label}: {result.note}")
                 returned_seed = result.seed if result.seed is not None else request.get("seed")
                 for data in result.images:
                     made.append((media.from_bytes(data), prompt, negative,
@@ -552,6 +558,38 @@ def _show_videos(p, res, saved: list) -> None:
             webui_media.remember(p, res)
         except Exception as e:  # an older reForge with another shape: the clip is saved all the same
             log(f"the video player could not be given the clip: {e}")
+
+
+def _novelai_setup(p, title: str) -> dict:
+    """NovelAI: one generation per click (its terms), Opus' free limits when Settings ask for them, and Forge's
+    sampler and schedule. Returns the extra request arguments."""
+    from .providers import novelai
+
+    if int(getattr(p, "n_iter", 1) or 1) > 1:
+        raise CloudError("NovelAI's terms ask for every generation to be started by a person: set Batch count to 1 "
+                         "(Batch size can go up to 4 pictures in one request).")
+    if opt("cloud_api_novelai_free", True):
+        width, height = novelai.snap_size(p.width, p.height)
+        free_w, free_h = novelai.free_size(width, height)
+        if (free_w, free_h) != (width, height):
+            p.width, p.height = free_w, free_h
+            _comment(p, f"NovelAI: size reduced to {free_w}x{free_h} to stay free with Opus (Settings → Cloud API).")
+        if p.steps > novelai.FREE_STEPS:
+            p.steps = novelai.FREE_STEPS
+            _comment(p, f"NovelAI: steps reduced to {novelai.FREE_STEPS} to stay free with Opus.")
+        if p.batch_size > 1:
+            p.batch_size = 1
+            _comment(p, "NovelAI: one picture per Generate to stay free with Opus.")
+    extra = {}
+    sampler = novelai.sampler_for(getattr(p, "sampler_name", ""))
+    if sampler:
+        extra["sampler"] = sampler
+    elif getattr(p, "sampler_name", ""):
+        _comment(p, f"NovelAI has no {p.sampler_name} sampler; Euler a was used.")
+    schedule = novelai.schedule_for(getattr(p, "scheduler", ""))
+    if schedule:
+        extra["noise_schedule"] = schedule
+    return extra
 
 
 def _comment(p, text: str) -> None:
@@ -650,6 +688,8 @@ def add_routes(app) -> None:
         tab = "img2img" if payload.get("tab") == "img2img" else "txt2img"
         if providers.get(provider_id).currency == "buzz":
             return civitai_estimate(model, tab, payload)
+        if providers.get(provider_id).currency == "anlas":
+            return novelai_estimate(model, payload)
         dropdowns = payload.get("dropdowns") or []
         toggles = payload.get("toggles") or []
         slots = by_kind(plan_slots(model, tab))
@@ -700,3 +740,33 @@ def civitai_estimate(model: dict, tab: str, payload: dict) -> dict:
     return {"usd": None, "buzz": total, "confirm": over, "images": images,
             "message": f"{plural} with {title}: about {total:g} {paid} Buzz"
                        + (f", above your {limit:g} Buzz limit." if over else ".")}
+
+
+def novelai_estimate(model: dict, payload: dict) -> dict:
+    """The estimate route for NovelAI: free with Opus within its limits, else Anlas (the API gives no price)."""
+    from .providers import novelai
+
+    title = model.get("title", model["endpoint_id"])
+    if int(payload.get("batch_count") or 1) > 1:   # refused at Generate; nothing to ask
+        return {"usd": None, "confirm": False, "message": "", "images": 0}
+    key = provider_key("novelai")
+    width, height = novelai.snap_size(int(payload.get("width") or 832), int(payload.get("height") or 1216))
+    steps = int(payload.get("steps") or 28)
+    pictures = max(1, int(payload.get("batch_size") or 1))
+    if opt("cloud_api_novelai_free", True):
+        width, height = novelai.free_size(width, height)
+        steps, pictures = min(steps, novelai.FREE_STEPS), 1
+    try:
+        sub = novelai.Client(key, 30).subscription() if key else None
+    except Exception as e:
+        return {"usd": None, "confirm": True, "images": pictures, "message": f"NovelAI: could not read the account ({e})."}
+    if sub is None:
+        return {"usd": None, "confirm": False, "message": "", "images": pictures}
+    v5_out = novelai.MODELS.get(model["endpoint_id"], {}).get("version") == 5 and not (sub.get("v5_left") or 0)
+    if sub["opus"] and novelai.is_free(width, height, steps, pictures) and not v5_out:
+        return {"usd": None, "confirm": False, "images": pictures, "message": f"{title}: free with Opus."}
+    why = "V5 allowance used up" if v5_out else ("no Opus subscription" if not sub["opus"] else
+                                                   "beyond Opus' free size, steps or pictures")
+    return {"usd": None, "confirm": True, "images": pictures,
+            "message": f"{pictures} picture(s) with {title} at {width}x{height}, {steps} steps: costs Anlas ({why}). "
+                       f"NovelAI gives no price in advance; you have {sub['anlas']:,} Anlas."}

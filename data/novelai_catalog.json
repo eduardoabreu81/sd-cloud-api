@@ -1,0 +1,1147 @@
+{
+ "version": 1,
+ "provider": "novelai",
+ "built_at": "2026-12-20T00:00:00Z",
+ "source": "Written by hand from https://image.novelai.net/docs and Metachs' sdwebui-nai-api",
+ "model_count": 9,
+ "models": [
+  {
+   "endpoint_id": "nai-diffusion-5-full",
+   "title": "NAI Diffusion V5 Full",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "Furry focus",
+      "Human focus",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-5-curated",
+   "title": "NAI Diffusion V5 Curated",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "Human focus",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-5-full-medium",
+   "title": "NAI Diffusion V5 Medium",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-4-5-full",
+   "title": "NAI Diffusion V4.5 Full",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "Furry focus",
+      "Human focus",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-4-5-curated",
+   "title": "NAI Diffusion V4.5 Curated",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "Human focus",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-4-full",
+   "title": "NAI Diffusion V4 Full",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-4-curated-preview",
+   "title": "NAI Diffusion V4 Curated",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-3",
+   "title": "NAI Diffusion Anime V3",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "Human focus",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "nai-diffusion-furry-3",
+   "title": "NAI Diffusion Furry V3",
+   "lab": "NovelAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
+   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "price": {
+    "kind": "anlas"
+   },
+   "uses_forge_sampler": true,
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 832
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "min": 64,
+     "max": 2048,
+     "default": 1216
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "default": 1
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.01,
+     "max": 0.99,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image"
+    },
+    {
+     "name": "quality_tags",
+     "type": "boolean",
+     "default": true,
+     "label": "Quality tags",
+     "description": "Add NovelAI's quality tags to the prompt"
+    },
+    {
+     "name": "variety_boost",
+     "type": "boolean",
+     "default": false,
+     "label": "Variety Boost",
+     "description": "More varied compositions (skips guidance early on)"
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "min": 1,
+     "max": 50,
+     "default": 28
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "min": 0.0,
+     "max": 10.0,
+     "default": 5.0
+    },
+    {
+     "name": "uc_preset",
+     "type": "enum",
+     "label": "Negative preset",
+     "enum": [
+      "Heavy",
+      "Light",
+      "None"
+     ],
+     "default": "Heavy",
+     "description": "Negative tags NovelAI adds before yours"
+    },
+    {
+     "name": "cfg_rescale",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.0,
+     "label": "CFG rescale",
+     "description": "Tones down the colors high CFG brings"
+    },
+    {
+     "name": "noise",
+     "type": "number",
+     "min": 0.0,
+     "max": 0.99,
+     "default": 0.0,
+     "description": "img2img: extra noise for more change"
+    }
+   ]
+  }
+ ]
+}

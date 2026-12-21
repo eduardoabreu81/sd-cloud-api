@@ -510,20 +510,33 @@ class CloudApiScript(scripts.Script):
             # by hand always brings its family's values
             family_on_screen = {"tab": None}
 
+            def family_values(p, m):
+                """(family, steps, CFG) for a model run with Forge's own sampling controls, else None."""
+                if p.id == "civitai":
+                    ecosystem = ((m or {}).get("civitai") or {}).get("ecosystem")
+                    if ecosystem:   # "selected in Forge": unknown until Generate
+                        family = civitai_provider.FAMILIES[ecosystem]
+                        return ecosystem, family["steps"][2], family["cfg"][2]
+                if p.id == "novelai" and m is not None:   # NovelAI's own defaults: 28 steps, CFG 5
+                    by = {i["name"]: i for i in m.get("inputs", [])}
+                    if "num_inference_steps" in by:
+                        return "novelai", by["num_inference_steps"]["default"], by["guidance_scale"]["default"]
+                return None
+
             def on_family(key):
                 p, m = _lookup(key)
-                ecosystem = ((m or {}).get("civitai") or {}).get("ecosystem") if p.id == "civitai" else None
-                if p.id != "civitai":
+                found = family_values(p, m)
+                if p.id not in ("civitai", "novelai"):
                     family_on_screen["tab"] = None
-                if not ecosystem or ecosystem == family_on_screen["tab"]:   # "selected in Forge": unknown family
+                if found is None or found[0] == family_on_screen["tab"]:
                     return gr.update(), gr.update()
-                family_on_screen["tab"] = ecosystem
-                family = civitai_provider.FAMILIES[ecosystem]
-                return gr.update(value=family["steps"][2]), gr.update(value=family["cfg"][2])
+                family_on_screen["tab"] = found[0]
+                return gr.update(value=found[1]), gr.update(value=found[2])
 
             family_outputs = dict(fn=on_family, inputs=[model], outputs=[steps_slider, cfg_slider], queue=False,
                                   show_progress=False)
             model.input(**family_outputs)
+            model.select(**family_outputs)   # also a choice made by typing and Enter, which is no input event
             for trigger in (ckpt_go.click, ckpt_search.submit):
                 trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
                         show_progress="minimal").then(**family_outputs).then(

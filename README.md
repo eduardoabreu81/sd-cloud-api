@@ -15,7 +15,7 @@
 
 Generate images and videos with hosted models - GPT Image, Nano Banana, FLUX, Seedream, Wan, Kling and well over a thousand more - right from the txt2img and img2img tabs. Your prompt, size, seed, batch, img2img picture, inpaint mask and ImageStitch pictures go to the model you pick, and the results come back to the gallery with their parameters, like any local generation. No new tab, no local model to load.
 
-Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google AI Studio**, **OpenAI** and **Civitai**, where the community's own checkpoints and LoRAs run, paid with Buzz.
+Eight providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google AI Studio**, **OpenAI**, **Civitai**, where the community's own checkpoints and LoRAs run, paid with Buzz, and **NovelAI**, with its anime and furry models.
 
 <p align="center">
   <img src=".github/images/ui_accordion.png" width="760" alt="The Cloud API accordion in txt2img with GPT Image 2.6 Flare picked: provider, Image / Video switch, model, price, the Forge controls it uses and ignores, and its model options"/>
@@ -47,7 +47,8 @@ Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
 ### v0.1.0 - First Release
 
 - **Hosted models in txt2img and img2img** - pick a provider and a model in the **Cloud API** accordion and press **Generate (API)**
-- **Seven providers** - fal, WaveSpeed, Replicate, OpenRouter, Google AI Studio, OpenAI and Civitai
+- **Eight providers** - fal, WaveSpeed, Replicate, OpenRouter, Google AI Studio, OpenAI, Civitai and NovelAI
+- **NovelAI V3 to V5** - with Forge's sampler and schedule, A1111 weights converted, character prompts, and free generations with Opus kept by default
 - **Civitai checkpoints and LoRAs in the cloud** - search them or paste a link, pick the version, and generate with Forge's own sampler, schedule and clip skip, paid with blue Buzz
 - **Images and videos** - an **Image / Video** switch next to the provider, and the clip plays in the WebUI's own player
 - **Cost check before you spend** - an estimate for the whole run, and a question when it goes above your limit
@@ -131,6 +132,17 @@ Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
   <sub><i>Both with the checkpoint selected in Forge, paid with blue Buzz. Left: "1girl, sakura matou, reading a book in a cozy cafe, warm window light, &lt;lora:sakura-m-fsn_v1_epoch40:0.7&gt;", 8 steps, CFG 1. Right: "1girl, red hair, walking in a rainy city street at night, transparent umbrella, neon lights, reflections", 20 steps, CFG 6.</i></sub>
 </p>
 
+### 🟪 NovelAI
+*[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-cloud-api/wiki/Providers#novelai)*
+
+- NAI Diffusion V5 (Full, Curated, Medium), V4.5, V4 and V3 (Anime and Furry), in txt2img, img2img and inpaint
+- Forge's sampler and schedule are used. `(tag:1.2)` weights become NovelAI's own: `1.2::tag::` on V4 and later, `{tag}` on V3
+- **Character prompts** on V4 and later: a line `CHAR: black hair` per character, `CHAR:B3: black hair` to place one on a 5×5 grid
+- Model options for NovelAI's quality tags, negative preset, CFG rescale, Variety Boost and img2img noise
+- **Free with Opus**, by default: size, steps and pictures are kept within Opus' free generations, and a note under the picture says what changed. The cost check shows when a Generate would spend Anlas, and your balance
+- NovelAI's terms ask for every generation to be started by a person, so Batch count stays at 1 (Batch size can be up to 4)
+- Based on [sdwebui-nai-api](https://github.com/Metachs/sdwebui-nai-api) by Metachs, updated to NovelAI's current API
+
 ### 🔐 Keys
 
 - Each provider has its own key box in **Settings → Cloud API**
@@ -172,6 +184,7 @@ Edits made in img2img, each with a different provider. The pictures on the left 
 | **Google AI Studio** | ✅ | ✅ | Comes with the extension | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | **OpenAI** | ✅ | - | Comes with the extension | [platform.openai.com](https://platform.openai.com/api-keys) |
 | **Civitai** | ✅ | - | Search box (millions of models) | [civitai.com](https://civitai.com/user/account) |
+| **NovelAI** | ✅ | - | Comes with the extension | [novelai.net](https://novelai.net/image) (account settings, persistent API token) |
 
 Google's Nano Banana models need billing turned on in your Google project: on the free tier they answer with an error, and the extension tells you so.
 
@@ -219,6 +232,7 @@ To go back to local generation, pick your usual UI preset (or untick the box on 
 | Give up on a request after | 900 s | How long to wait for one picture or video |
 | Civitai: pay with | Blue Buzz | Blue Buzz (safe-for-work pictures only) or yellow Buzz (mature pictures allowed) |
 | Civitai: ask before a Generate estimated above | 250 Buzz | The cost limit for Civitai, in Buzz |
+| NovelAI: stay within Opus' free generations | On | Keeps size, steps and pictures within Opus' free limits |
 | Scripts that still prepare the prompt | Dynamic Prompts, Wildcards | Words from the titles of the scripts that run before a cloud generation |
 
 ---
@@ -229,6 +243,7 @@ To go back to local generation, pick your usual UI preset (or untick the box on 
 - **Generate Forever** is off with the API preset. Use batch count for several runs
 - **OpenAI** has no video models
 - **Civitai**: pictures only (no video), no inpaint mask (img2img works), and Chroma, Flux.2 and other families its generator runs differently are not offered. Blue Buzz never pays for mature pictures
+- **NovelAI**: Batch count above 1 (NovelAI's terms), Vibe Transfer, Director references and the image tools (upscale, background removal) are not offered
 - **Estimates** are missing for models billed by tokens (OpenAI GPT Image, some OpenRouter models) and for every Replicate model, because Replicate publishes no prices through its API. For these, check the provider's page. The extension still asks before a run of more than one picture
 - **More than three extra pictures**: the accordion has three extra picture boxes. A model that takes more gets the rest through Advanced JSON, as picture URLs
 - The X/Y/Z plot has no axis for the cloud model
@@ -263,6 +278,7 @@ Everything lives on the **[Wiki](https://github.com/eduardoabreu81/sd-cloud-api/
 - **[Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)** by Haoming02
 - **[reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** by Panchovix
 - **[keyring](https://github.com/jaraco/keyring)** by Jason R. Coombs - access to the system keychain
+- **[sdwebui-nai-api](https://github.com/Metachs/sdwebui-nai-api)** by Metachs (zlib) - the base of the NovelAI provider: its request layout, presets and weight conversion
 
 ---
 

@@ -6,7 +6,7 @@ Then start Forge with these variables (any API keys) and every provider talks to
 
     SD_CLOUD_API_FAL_QUEUE_URL=http://127.0.0.1:8765
     SD_CLOUD_API_WAVESPEED_URL=http://127.0.0.1:8765/wavespeed   (and the same for replicate, openrouter, google, openai,
-    civitai, civitai_site; SD_CLOUD_API_CIVITAI_BUZZ_URL=http://127.0.0.1:8765/civitai_buzz)
+    civitai, civitai_site, novelai; SD_CLOUD_API_CIVITAI_BUZZ_URL=http://127.0.0.1:8765/civitai_buzz)
 
 fal keeps the paths of tests/mock_fal_server.py. The others answer at /<provider>/... with the documented shapes:
 WaveSpeed and Replicate list two small models each (one text-to-image, one edit), so 🔄 has something to download.
@@ -26,7 +26,7 @@ except ImportError:  # run as a script from tests/
     import mock_fal_server as fal_mock
 
 PROVIDERS = ("wavespeed", "replicate", "openrouter", "google", "openai", "civitai", "civitai_site",
-             "civitai_buzz")
+             "civitai_buzz", "novelai")
 FILES = {}
 
 WS_MODELS = [
@@ -154,6 +154,23 @@ class Handler(fal_mock.Handler):
             return self._json(401, {"error": {"message": "Missing key"}, "detail": "Missing key", "message": "no key"})
         self._log(provider, path, body)
         base = f"{self._base()}/{provider}"
+        if provider == "novelai":
+            import io
+            import zipfile
+
+            params = body.get("parameters") or {}
+            size = {"image_size": {"width": params.get("width", 832), "height": params.get("height", 1216)}}
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as archive:
+                for i in range(int(params.get("n_samples", 1) or 1)):
+                    archive.writestr(f"image_{i}.png", fal_mock.picture(f"novelai {body.get('model')}", size, i))
+            data = buf.getvalue()
+            self.send_response(201)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if provider == "civitai":
             query = self.path.split("?", 1)[1] if "?" in self.path else ""
             step = (body.get("steps") or [{}])[0]
@@ -247,6 +264,10 @@ class Handler(fal_mock.Handler):
             return self._json(404, {"error": "Not found"})
         if not self._authorized(provider):
             return self._json(401, {"message": "Missing key", "detail": "Missing key"})
+        if provider == "novelai" and path == "/user/subscription":
+            return self._json(200, {"active": True, "perks": {"unlimitedMaxPriority": True},
+                                    "trainingStepsLeft": {"fixedTrainingStepsLeft": 1000, "purchasedTrainingSteps": 0},
+                                    "usage": {"percent": 80, "isNegative": False}})
         if provider == "civitai_buzz":
             return self._json(200, {"result": {"data": {"json": {"blue": 1000, "green": 0, "yellow": 50}}}})
         if provider == "civitai":

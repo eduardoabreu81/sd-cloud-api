@@ -57,6 +57,9 @@ def uses(model: dict, tab: str) -> list[tuple[str, str]]:
         out.append(("Denoising strength", "strength"))
     for field, sources in assign_pictures(model, tab).items():
         out.append((" + ".join(SOURCE_LABEL[s] for s in sources), field))
+    if model.get("price", {}).get("kind") == "anlas":   # NovelAI: Forge's sampler and schedule, A1111 weights
+        out += [("Sampling method", "sampler"), ("Schedule type", "noise_schedule"),
+                ("(tag:1.2) weights", "NovelAI weights")]
     if "civitai" in model:   # Civitai runs the checkpoint with Forge's own sampler, schedule, clip skip and LoRAs
         from .providers.civitai import FAMILIES
 
@@ -85,7 +88,7 @@ def describe(model: dict, tab: str) -> dict:
     info = f"{lab}{price_text(model)}  \n`{model['endpoint_id']}`"
     used = " · ".join(f"**{control}** → {field}" for control, field in uses(model, tab))
     ignored = ignored_keys(model, tab)
-    hosted = [] if "civitai" in model else ["Sampling method", "Schedule type"]
+    hosted = [] if "civitai" in model or model.get("uses_forge_sampler") else ["Sampling method", "Schedule type"]
     ignored_text = ", ".join(hosted + [IGNORABLE[k] for k in ignored]) or "nothing"
     mapping = f"Uses from Forge: {used}  \nIgnored: {ignored_text}"
     notes = []

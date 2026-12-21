@@ -16,6 +16,7 @@
 
     const TABS = ["txt2img", "img2img", "video"];   // video: reForge's Video tab
     const IGNORABLE = ["steps", "cfg", "neg", "denoise"];
+    const SAMPLER_PROVIDERS = ["civitai", "novelai"];
     const EMPTY = {active: false, provider: "", model: "", endpoint: "", layout: "", ignored: []};
     let published = "";
 
@@ -44,7 +45,8 @@
             const s = stateOf(tab);
             snapshot[tab] = {active: s.active, provider: s.provider, endpoint: s.endpoint, layout: s.layout};
             body.classList.toggle(`cxa-active-${tab}`, s.active);
-            body.classList.toggle(`cxa-sampler-${tab}`, s.active && s.provider === "civitai");   // Civitai uses Forge's sampler
+            // Civitai and NovelAI use Forge's own sampler and schedule
+            body.classList.toggle(`cxa-sampler-${tab}`, s.active && SAMPLER_PROVIDERS.includes(s.provider));
             for (const key of IGNORABLE) body.classList.toggle(`cxa-ignore-${key}-${tab}`, s.active && s.ignored.includes(key));
         }
         const text = JSON.stringify(snapshot);
@@ -86,6 +88,7 @@
             tab, model,
             width: numberIn(`${tab}_width`), height: numberIn(`${tab}_height`),
             batch_size: numberIn(`${tab}_batch_size`), batch_count: numberIn(`${tab}_batch_count`),
+            steps: numberIn(`${tab}_steps`),
             dropdowns: dropdownValues(tab), toggles: toggleValues(tab),
         };
         const r = await fetch("/sd-cloud-api/v1/estimate", {

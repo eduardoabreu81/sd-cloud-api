@@ -385,7 +385,7 @@ def plan_slots(model: dict, tab: str = "img2img", limits: dict | None = None) ->
 
 def _slot_for(inp: dict) -> Slot:
     name, typ, default = inp["name"], inp.get("type"), inp.get("default")
-    base = {"name": name, "label": pretty(name), "info": inp.get("description", "")}
+    base = {"name": name, "label": inp.get("label") or pretty(name), "info": inp.get("description", "")}
     if typ == "boolean":
         return Slot(kind="toggle", widget="checkbox", default=bool(default), **base)
     if typ == "enum":

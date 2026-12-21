@@ -139,3 +139,10 @@ def write(provider: str, models: list, source: str) -> None:
 if __name__ == "__main__":
     write("google", GOOGLE, "Written by hand from https://ai.google.dev/gemini-api/docs/image-generation")
     write("openai", OPENAI, "Written by hand from https://developers.openai.com/api/docs/guides/image-generation")
+    import sys
+
+    sys.path.insert(0, ROOT)
+    from lib_cloud_api.providers import novelai
+
+    write("novelai", novelai.catalog_models(), "Written by hand from https://image.novelai.net/docs and Metachs' "
+          "sdwebui-nai-api")
