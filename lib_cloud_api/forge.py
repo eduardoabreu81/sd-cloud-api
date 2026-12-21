@@ -74,7 +74,7 @@ def on_ui_settings() -> None:
             250, "Civitai: ask before a Generate estimated above this many Buzz", gr.Number,
             {"precision": 0, "minimum": 0}, section=SECTION),
         "cloud_api_novelai_free": shared.OptionInfo(
-            True, "NovelAI: stay within Opus' free generations (1024x1024 area, 28 steps, one picture)",
+            True, "NovelAI: stay within what Opus covers without Anlas (1024x1024 area, 28 steps, one picture)",
             gr.Checkbox, section=SECTION),
         "cloud_api_process_scripts": shared.OptionInfo(
             "Dynamic Prompts, Wildcards", "Scripts that still prepare the prompt before a cloud generation "
@@ -568,7 +568,7 @@ def _show_videos(p, res, saved: list) -> None:
 
 
 def _novelai_setup(p, title: str) -> dict:
-    """NovelAI: one generation per click (its terms), Opus' free limits when Settings ask for them, and Forge's
+    """NovelAI: one generation per click (its terms), Opus' no-Anlas limits when Settings ask for them, and Forge's
     sampler and schedule. Returns the extra request arguments."""
     from .providers import novelai
 
@@ -580,13 +580,14 @@ def _novelai_setup(p, title: str) -> dict:
         free_w, free_h = novelai.free_size(width, height)
         if (free_w, free_h) != (width, height):
             p.width, p.height = free_w, free_h
-            _comment(p, f"NovelAI: size reduced to {free_w}x{free_h} to stay free with Opus (Settings → Cloud API).")
+            _comment(p, f"NovelAI: size reduced to {free_w}x{free_h} to stay within what Opus covers without Anlas "
+                        "(Settings → Cloud API).")
         if p.steps > novelai.FREE_STEPS:
             p.steps = novelai.FREE_STEPS
-            _comment(p, f"NovelAI: steps reduced to {novelai.FREE_STEPS} to stay free with Opus.")
+            _comment(p, f"NovelAI: steps reduced to {novelai.FREE_STEPS} to stay within what Opus covers without Anlas.")
         if p.batch_size > 1:
             p.batch_size = 1
-            _comment(p, "NovelAI: one picture per Generate to stay free with Opus.")
+            _comment(p, "NovelAI: one picture per Generate to stay within what Opus covers without Anlas.")
     extra = {}
     sampler = novelai.sampler_for(getattr(p, "sampler_name", ""))
     if sampler:
@@ -750,7 +751,7 @@ def civitai_estimate(model: dict, tab: str, payload: dict) -> dict:
 
 
 def novelai_estimate(model: dict, payload: dict) -> dict:
-    """The estimate route for NovelAI: free with Opus within its limits, else Anlas (the API gives no price)."""
+    """The estimate route for NovelAI: no Anlas with Opus within its limits, else Anlas (the API gives no price)."""
     from .providers import novelai
 
     title = model.get("title", model["endpoint_id"])
@@ -774,9 +775,9 @@ def novelai_estimate(model: dict, payload: dict) -> dict:
                 "message": f"NovelAI will refuse this: the account has no Opus subscription and no Anlas. {novelai.TRIAL}"}
     v5_out = novelai.MODELS.get(model["endpoint_id"], {}).get("version") == 5 and not (sub.get("v5_left") or 0)
     if sub["opus"] and novelai.is_free(width, height, steps, pictures) and not v5_out:
-        return {"usd": None, "confirm": False, "images": pictures, "message": f"{title}: free with Opus."}
+        return {"usd": None, "confirm": False, "images": pictures, "message": f"{title}: covered by Opus, no Anlas."}
     why = "V5 allowance used up" if v5_out else ("no Opus subscription" if not sub["opus"] else
-                                                   "beyond Opus' free size, steps or pictures")
+                                                   "beyond the size, steps or pictures Opus covers without Anlas")
     return {"usd": None, "confirm": True, "images": pictures,
             "message": f"{pictures} picture(s) with {title} at {width}x{height}, {steps} steps: costs Anlas ({why}). "
                        f"NovelAI gives no price in advance; you have {sub['anlas']:,} Anlas."}

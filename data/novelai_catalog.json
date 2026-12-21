@@ -15,8 +15,8 @@
     "img2img"
    ],
    "featured": true,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -147,8 +147,8 @@
     "img2img"
    ],
    "featured": true,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -278,8 +278,8 @@
     "img2img"
    ],
    "featured": false,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -369,8 +369,8 @@
     "img2img"
    ],
    "featured": true,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -501,8 +501,8 @@
     "img2img"
    ],
    "featured": false,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -632,8 +632,8 @@
     "img2img"
    ],
    "featured": false,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -762,8 +762,8 @@
     "img2img"
    ],
    "featured": false,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -892,8 +892,8 @@
     "img2img"
    ],
    "featured": false,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },
@@ -1023,8 +1023,8 @@
     "img2img"
    ],
    "featured": false,
-   "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-   "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
+   "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+   "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise (NovelAI publishes no per-image price)",
    "price": {
     "kind": "anlas"
    },

@@ -33,7 +33,7 @@ HINTS = {401: "NovelAI rejected the key (401): {detail} Check the persistent API
          403: "NovelAI refused the request (403): {detail}",
          429: "NovelAI is busy with another request from this account (429). Try again in a moment. {detail}"}
 TRIAL = ("NovelAI's free trial works only on novelai.net, where it asks for a captcha. Through the API, NovelAI needs "
-         "an Opus subscription (free generations within its limits) or Anlas.")
+         "an Opus subscription or Anlas.")
 
 # negative presets (Metachs, from NovelAI's site)
 V3_UC = ("lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, "
@@ -161,9 +161,9 @@ def catalog_models() -> list[dict]:
                        "description": "img2img: extra noise for more change"})
         out.append({"endpoint_id": model_id, "title": spec["title"], "lab": "NovelAI", "category": "text-to-image",
                     "tabs": ["txt2img", "img2img"], "featured": bool(spec.get("featured")),
-                    "description": "Anlas, or free with Opus up to 1024x1024, 28 steps and one picture",
-                    "pricing": "Free with Opus up to a 1024x1024 area, 28 steps and one picture; Anlas otherwise "
-                               "(NovelAI publishes no per-image price)",
+                    "description": "Anlas, or no Anlas with an Opus subscription up to 1024x1024, 28 steps and one picture",
+                    "pricing": "No Anlas with an Opus subscription up to a 1024x1024 area, 28 steps and one picture; "
+                               "Anlas otherwise (NovelAI publishes no per-image price)",
                     "price": {"kind": "anlas"}, "uses_forge_sampler": True, "inputs": inputs})
     return out
 
@@ -289,7 +289,7 @@ def snap_size(width: int, height: int) -> tuple[int, int]:
 
 
 def free_size(width: int, height: int) -> tuple[int, int]:
-    """The largest multiple-of-64 size within Opus' free area (1024x1024), keeping the shape."""
+    """The largest multiple-of-64 size within the area Opus covers without Anlas (1024x1024), keeping the shape."""
     if width * height <= FREE_AREA:
         return width, height
     ratio = width / height
@@ -443,5 +443,5 @@ PROVIDER = Provider(
     id="novelai", label=LABEL, key_setting="cloud_api_novelai_key", env=("NOVELAI_API_KEY", "NAI_API_KEY"),
     catalog="bundled", refresh=False, key_for_catalog=False, site="https://novelai.net/image",
     make_client=lambda key, timeout: Client(key, timeout),
-    price_note="NovelAI publishes no per-image price: free with Opus within its limits, Anlas otherwise.",
+    price_note="NovelAI publishes no per-image price: no Anlas with Opus within its limits, Anlas otherwise.",
     currency="anlas")
