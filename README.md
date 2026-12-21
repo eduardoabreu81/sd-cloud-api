@@ -118,7 +118,7 @@ Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
 - **Checkpoint box** - search by name, or paste a model link, version link, AIR or id. A model with many versions lists them all in a **Version** dropdown
 - **LoRA box** - search or paste the same way; each LoRA picked is added as a line, with its weight, in one field you can edit. `<lora:…>` tags in the prompt work too, for the LoRAs you have
 - **Checkpoint selected in Forge** - runs the checkpoint in Forge's own dropdown, found on Civitai by its CivitAI Browser Neo info or its hash
-- Forge's sampler, schedule, clip skip, steps and CFG are used as they are
+- Forge's sampler, schedule, clip skip, steps and CFG are used as they are. Picking a model of another family sets steps and CFG to that family's usual values (CFG 7 for SDXL, 3.5 for Flux.1...); a version of the same model keeps what you set
 - Paid with **blue Buzz** by default: safe-for-work pictures only, as on Civitai itself. Yellow Buzz, for mature pictures, is a setting
 - The cost check asks Civitai for the exact price in Buzz before a run. 🔄 shows your Buzz balance
 

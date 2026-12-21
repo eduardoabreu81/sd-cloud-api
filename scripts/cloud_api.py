@@ -32,6 +32,8 @@ STAR, NO_STAR, REFRESH, SEARCH = "★", "☆", "🔄", "🔍"
 LOCKED_HINT = "Switch the **UI Preset** to **API** to generate with hosted models. Any other preset generates locally."
 
 _generate_buttons = {}
+_forge_controls = {}     # Forge's Sampling steps and CFG Scale sliders, which Civitai models set to their family's
+FORGE_CONTROL_IDS = ("txt2img_steps", "txt2img_cfg_scale", "img2img_steps", "img2img_cfg_scale")
 
 
 _preset_box = []         # Forge Neo's UI Preset dropdown, once created
@@ -42,6 +44,8 @@ def _grab_components(component, **kwargs):
     elem_id = kwargs.get("elem_id")
     if elem_id in ("txt2img_generate", "img2img_generate", "video_generate"):
         _generate_buttons[elem_id] = component
+    elif elem_id in FORGE_CONTROL_IDS:
+        _forge_controls[elem_id] = component
     elif elem_id == "forge_ui_preset":
         _preset_box[:] = [component]
         for wire in _preset_wiring:
@@ -417,9 +421,12 @@ class CloudApiScript(scripts.Script):
             return [gr.update(choices=options, value=key, label=_model_label(tab, options)),
                     *describe_model(key, enable_value)]
 
-        for trigger in (ckpt_go.click, ckpt_search.submit):
-            trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
-                    show_progress="minimal")
+        chained = (_forge_controls.get(f"{mtab}_steps") is not None and _forge_controls.get(f"{mtab}_cfg_scale")
+                   is not None and not video_tab)
+        if not chained:   # otherwise wired below, followed by the family's steps and CFG
+            for trigger in (ckpt_go.click, ckpt_search.submit):
+                trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
+                        show_progress="minimal")
 
         def on_versions(key):
             """The Version dropdown: every version of the model on screen that Civitai can generate with."""
@@ -446,8 +453,9 @@ class CloudApiScript(scripts.Script):
             options = model_choices(entry)
             return [gr.update(choices=options, value=chosen), *describe_model(chosen, enable_value)]
 
-        version.input(on_version, inputs=[version, model, enable], outputs=[model, *model_outputs],
-                      show_progress=False)
+        if not chained:
+            version.input(on_version, inputs=[version, model, enable], outputs=[model, *model_outputs],
+                          show_progress=False)
 
         lora_offers: dict = {}   # AIR -> entry, for the "Add a LoRA" dropdown
 
@@ -487,6 +495,38 @@ class CloudApiScript(scripts.Script):
 
         lora_found.input(on_lora_pick, inputs=[lora_found, loras_box], outputs=[loras_box, lora_found],
                          show_progress=False)
+
+        # A Civitai model picked by hand (search, Version, the model list) brings its family's steps and CFG: the
+        # API preset leaves CFG at 1, which suits hosted models but not an SDXL checkpoint. Only when the family
+        # changes, so a version of the same model keeps what was tuned, and never on a pasted infotext (.change).
+        steps_slider, cfg_slider = _forge_controls.get(f"{mtab}_steps"), _forge_controls.get(f"{mtab}_cfg_scale")
+        if steps_slider is not None and cfg_slider is not None and not video_tab:
+            from lib_cloud_api.providers import civitai as civitai_provider
+
+            family_on_screen = {"tab": ((m0 or {}).get("civitai") or {}).get("ecosystem") if provider0 == "civitai"
+                                else None}
+
+            def on_family(key):
+                p, m = _lookup(key)
+                ecosystem = ((m or {}).get("civitai") or {}).get("ecosystem") if p.id == "civitai" else None
+                if p.id != "civitai":
+                    family_on_screen["tab"] = None
+                if not ecosystem or ecosystem == family_on_screen["tab"]:   # "selected in Forge": unknown family
+                    return gr.update(), gr.update()
+                family_on_screen["tab"] = ecosystem
+                family = civitai_provider.FAMILIES[ecosystem]
+                return gr.update(value=family["steps"][2]), gr.update(value=family["cfg"][2])
+
+            family_outputs = dict(fn=on_family, inputs=[model], outputs=[steps_slider, cfg_slider], queue=False,
+                                  show_progress=False)
+            model.input(**family_outputs)
+            for trigger in (ckpt_go.click, ckpt_search.submit):
+                trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
+                        show_progress="minimal").then(**family_outputs)
+            version.input(on_version, inputs=[version, model, enable], outputs=[model, *model_outputs],
+                          show_progress=False).then(**family_outputs)
+            provider.input(lambda _p: None, inputs=[provider], outputs=[], queue=False).then(
+                lambda: family_on_screen.update(tab=None), queue=False)
 
         def pasted_key(d):
             if not d.get("Cloud model"):
