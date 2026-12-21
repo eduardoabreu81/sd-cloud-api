@@ -63,9 +63,11 @@ def uses(model: dict, tab: str) -> list[tuple[str, str]]:
 def price_text(model: dict) -> str:
     note = " ".join(str(model.get("pricing") or "").split())
     if not note:
-        return "Price: not listed in the catalog, see fal's model page"
+        return "Price: not listed, see the provider's model page"
     shown = note if len(note) <= 220 else note[:219].rstrip() + "…"
-    return f"Price: {shown}" + ("" if parse_pricing(note) else " (no estimate)")
+    readable = model["price"] if "price" in model else parse_pricing(note)
+    said = any(words in note.lower() for words in ("no estimate", "no per-image price"))
+    return f"Price: {shown}" + ("" if readable or said else " (no estimate)")
 
 
 def describe(model: dict, tab: str) -> dict:

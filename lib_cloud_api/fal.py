@@ -13,17 +13,11 @@ import os
 import time
 from typing import Callable
 
-# SD_CLOUD_API_FAL_QUEUE_URL points the client at another queue with the same API (a local mock, for tests)
-QUEUE_URL = os.environ.get("SD_CLOUD_API_FAL_QUEUE_URL", "https://queue.fal.run").rstrip("/")
-USER_AGENT = "sd-cloud-api/0.1"
+from .errors import CloudError, Interrupted
+from .http import USER_AGENT, base_url
 
-
-class CloudError(Exception):
-    """A failure to show the person as it is: the message is already written for them."""
-
-
-class Interrupted(CloudError):
-    pass
+# SD_CLOUD_API_FAL_QUEUE_URL (or SD_CLOUD_API_FAL_URL) points the client at another queue with the same API
+QUEUE_URL = os.environ.get("SD_CLOUD_API_FAL_QUEUE_URL") or base_url("fal", "https://queue.fal.run")
 
 
 def _detail(response) -> str:

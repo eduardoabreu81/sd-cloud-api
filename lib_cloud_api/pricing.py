@@ -14,12 +14,15 @@ import re
 _NUM = r"(\d+(?:\.\d+)?)"
 
 # resolution labels in pricing notes and enums, as the long side in pixels
-_RES_PX = {"0.5K": 512, "768": 768, "1K": 1024, "1.5K": 1536, "2K": 2048, "3K": 3072, "4K": 4096}
+_RES_PX = {"0.5K": 512, "768": 768, "1K": 1024, "1.5K": 1536, "2K": 2048, "2.5K": 2560, "3K": 3072, "3.5K": 3584,
+           "4K": 4096, "8K": 8192}
 
 
 def resolution_px(label: str) -> int | None:
-    """Long side in pixels for a resolution label: '1K', '1.5K', '768 x 768', '1080p'."""
+    """Long side in pixels for a resolution label: '1K', '1.5K', '768 x 768', '1080p', '512'."""
     text = str(label).strip().upper().replace(" ", "")
+    if re.fullmatch(r"\d{3,5}", text):
+        return int(text)
     match = re.fullmatch(r"(\d+(?:\.\d+)?)K", text)
     if match:
         return int(round(float(match.group(1)) * 1024))
@@ -149,6 +152,8 @@ def estimate(price: dict | None, *, width: int, height: int, images: int, calls:
         return rate * (megapixels if price["unit"] == "mp" else 1) * images
     if kind == "call":
         return price["usd"] * calls
+    if kind == "by_tags":
+        return _by_tags(price["usd"], args, resolution) * images
     if kind == "image_by_res":
         key = _pick_res(price["usd"], resolution, long_side)
         return price["usd"][key] * images if key else None
@@ -162,6 +167,21 @@ def estimate(price: dict | None, *, width: int, height: int, images: int, calls:
     if kind == "image":
         return price["usd"] * mult * images
     return None
+
+
+def _by_tags(table: list, args: dict, resolution: str | None) -> float:
+    """OpenRouter-style variant prices: [[tags, usd], ...] with tags like ["high", "2k"]. The most specific line
+    whose tags all match the request wins; failing that, the lines matching the most tags, dearest first."""
+    wanted = {str(v).strip().lower() for v in args.values() if isinstance(v, str)}
+    if resolution:
+        wanted.add(_norm_res(resolution).lower())
+    exact = [(len(tags), usd) for tags, usd in table if set(tags) <= wanted]
+    if exact:
+        top = max(n for n, _ in exact)
+        return max(usd for n, usd in exact if n == top)
+    scored = [(len(set(tags) & wanted), usd) for tags, usd in table]
+    top = max(n for n, _ in scored)
+    return max(usd for n, usd in scored if n == top)
 
 
 def money(usd: float) -> str:

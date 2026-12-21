@@ -1,4 +1,5 @@
-"""Cloud API: generate with hosted models (fal.ai) from the txt2img and img2img tabs.
+"""Cloud API: generate with hosted models (fal, WaveSpeed, Replicate, OpenRouter, Google AI Studio, OpenAI) from
+the txt2img and img2img tabs.
 
 This file builds the Cloud API accordion and wires it to Forge. The "API" UI preset is the one switch: with it on,
 Generate becomes "Generate (API)" and every picture comes from the model picked here; with any other preset Forge
@@ -17,15 +18,17 @@ EXT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if EXT_DIR not in sys.path:
     sys.path.insert(0, EXT_DIR)
 
-from lib_cloud_api import forge  # noqa: E402
-from lib_cloud_api.catalog import Catalog, load_catalog  # noqa: E402
+from lib_cloud_api import forge, providers  # noqa: E402
+from lib_cloud_api.catalog import Catalog, load_catalog, save_downloaded  # noqa: E402
 from lib_cloud_api.describe import describe  # noqa: E402
+from lib_cloud_api.errors import CloudError  # noqa: E402
+from lib_cloud_api.layout import layout_format  # noqa: E402
 from lib_cloud_api.mapping import plan_slots  # noqa: E402
 from lib_cloud_api.slots_ui import ORDER, POOL, collect, updates  # noqa: E402
 
 # Gradio 6 takes a component out of the page with visible=False; "hidden" keeps it there, out of sight
 HIDDEN = "hidden" if int(gr.__version__.split(".")[0]) >= 6 else False
-STAR, NO_STAR = "★", "☆"
+STAR, NO_STAR, REFRESH = "★", "☆", "🔄"
 LOCKED_HINT = "Switch the **UI Preset** to **API** to generate with hosted models. Any other preset generates locally."
 
 _generate_buttons = {}
@@ -62,19 +65,65 @@ script_callbacks.on_app_started(lambda _demo, app: forge.add_routes(app))
 forge.install_hooks()
 
 
-def _choices(tab: str) -> list:
-    favs = set(forge.favorites())
-    return [(Catalog.label(m, m["endpoint_id"] in favs), m["endpoint_id"]) for m in load_catalog().models_for(tab, favs)]
+PROVIDER_CHOICES = [(p.label, p.id) for p in providers.PROVIDERS.values()]
+EMPTY_DESCRIPTION = {"info": "", "mapping": "", "footer": "", "ignored": [], "json_label": "Advanced JSON",
+                     "json_help": ""}
 
 
-def _initial_model(tab: str, choices: list) -> str:
-    saved = shared.opts.data.get(f"cloud_api_model_{tab}")
-    ids = [value for _, value in choices]
-    return saved if saved in ids else (ids[0] if ids else None)
+def _choices(tab: str, provider_id: str) -> list:
+    """(label, "provider:endpoint") for the provider's models usable in the tab."""
+    favs = {e for p, e in map(providers.split_key, forge.favorites()) if p == provider_id}
+    return [(Catalog.label(m, m["endpoint_id"] in favs), providers.model_key(provider_id, m["endpoint_id"]))
+            for m in load_catalog(provider_id).models_for(tab, favs)]
 
 
-def _state(tab: str, active: bool, endpoint: str, ignored: list) -> str:
-    return json.dumps({"tab": tab, "active": bool(active), "endpoint": endpoint or "", "ignored": ignored if active else []})
+def _initial_provider(tab: str) -> str:
+    saved = shared.opts.data.get(f"cloud_api_provider_{tab}")
+    if saved in providers.PROVIDERS:
+        return saved
+    return providers.split_key(shared.opts.data.get(f"cloud_api_model_{tab}"))[0]
+
+
+def _initial_model(tab: str, provider_id: str, choices: list, current: str | None = None) -> str | None:
+    keys = [value for _, value in choices]
+    for wanted in (current, shared.opts.data.get(f"cloud_api_model_{tab}_{provider_id}"),
+                   shared.opts.data.get(f"cloud_api_model_{tab}")):
+        if wanted:
+            key = providers.model_key(*providers.split_key(wanted))
+            if key in keys:
+                return key
+    return keys[0] if keys else None
+
+
+def _lookup(key: str | None):
+    """(provider, model dict or None) for a dropdown value."""
+    provider_id, endpoint = providers.split_key(key)
+    return providers.get(provider_id), (load_catalog(provider_id).get(endpoint) if key else None)
+
+
+def _empty_note(provider) -> str:
+    if load_catalog(provider.id).source:
+        return f"No {provider.label} model fits this tab."
+    if provider.key_for_catalog:
+        return (f"**No {provider.label} models yet.** Add your {provider.label} key in Settings → Cloud API, apply, "
+                f"then press {REFRESH} to download the model list.")
+    return f"No {provider.label} model list. Press {REFRESH} to download it."
+
+
+def _key_note(provider) -> str:
+    if forge.provider_key(provider.id):
+        return ""
+    return f"  \n⚠ No {provider.label} key yet: add it in Settings → Cloud API to generate."
+
+
+def _model_label(tab: str, choices: list) -> str:
+    return f"Model · {len(choices)} for {tab}"
+
+
+def _state(tab: str, active: bool, key: str | None, ignored: list, layout: str = "") -> str:
+    provider_id, endpoint = providers.split_key(key) if key else (_initial_provider(tab), "")
+    return json.dumps({"tab": tab, "active": bool(active), "provider": provider_id, "model": key or "",
+                       "endpoint": endpoint, "layout": layout, "ignored": ignored if active else []})
 
 
 class CloudApiScript(scripts.Script):
@@ -90,12 +139,12 @@ class CloudApiScript(scripts.Script):
         tab = "img2img" if is_img2img else "txt2img"
         registry = forge.has_preset_registry()
         active0 = forge.current_preset_is_api() if registry else False
-        choices = _choices(tab)
-        model0 = _initial_model(tab, choices)
-        catalog = load_catalog()
-        m0 = catalog.get(model0) if model0 else None
-        d0 = describe(m0, tab) if m0 else {"info": "", "mapping": "", "footer": "", "ignored": [],
-                                            "json_label": "Advanced JSON", "json_help": ""}
+        provider0 = _initial_provider(tab)
+        choices = _choices(tab, provider0)
+        model0 = _initial_model(tab, provider0, choices)
+        _p0, m0 = _lookup(model0)
+        d0 = describe(m0, tab) if m0 else dict(EMPTY_DESCRIPTION, info=_empty_note(providers.get(provider0)))
+        d0 = dict(d0, info=d0["info"] + _key_note(providers.get(provider0)))
         ups0 = updates(plan_slots(m0, tab)) if m0 else [{"visible": False} for _ in range(sum(POOL.values()))]
 
         with gr.Accordion(label=_accordion_label(active0, registry), open=active0, elem_id=self.elem_id("accordion"),
@@ -107,12 +156,14 @@ class CloudApiScript(scripts.Script):
                                    elem_classes=["cxa-use-preset"])
             with gr.Group(visible=active0 or not registry, elem_classes=["cxa-body"]) as body:
                 with gr.Row(equal_height=True):
-                    gr.Dropdown(label="Provider", choices=["fal"], value="fal", interactive=False, scale=1,
-                                min_width=120)
-                    model = gr.Dropdown(label=f"Model · {len(choices)} for {tab}", choices=choices, value=model0,
+                    provider = gr.Dropdown(label="Provider", choices=PROVIDER_CHOICES, value=provider0, scale=1,
+                                           min_width=140, elem_id=self.elem_id("provider"))
+                    model = gr.Dropdown(label=_model_label(tab, choices), choices=choices, value=model0,
                                         scale=5, elem_id=self.elem_id("model"))
                     favorite = ToolButton(STAR if model0 in forge.favorites() else NO_STAR,
                                           elem_id=self.elem_id("favorite"), tooltip="Favorite: show it first")
+                    refresh = ToolButton(REFRESH, elem_id=self.elem_id("refresh"),
+                                         tooltip="Download this provider's model list again")
                 info = gr.Markdown(d0["info"], elem_classes=["cxa-info"])
                 mapping = gr.Markdown(d0["mapping"], elem_classes=["cxa-mapping"])
                 slots = []
@@ -130,7 +181,7 @@ class CloudApiScript(scripts.Script):
                 footer = gr.Markdown(d0["footer"], elem_classes=["cxa-footer"])
         # outside the accordion: Gradio 6 only puts an accordion's content in the page once it is opened, and
         # javascript/cloud_api.js reads this box all the time
-        state = gr.Textbox(_state(tab, active0 or False, model0, d0["ignored"]), visible=HIDDEN,
+        state = gr.Textbox(_state(tab, active0 or False, model0, d0["ignored"], layout_format(m0)), visible=HIDDEN,
                            elem_id=self.elem_id("state"), elem_classes=["cxa-state"])
 
         generate = _generate_buttons.get(f"{tab}_generate")
@@ -141,14 +192,14 @@ class CloudApiScript(scripts.Script):
         def is_on_now(enable_value):
             return forge.current_preset_is_api() if registry else bool(enable_value)
 
-        def on_mode(mode_value, endpoint):
+        def on_mode(mode_value, key):
             on = is_on(mode_value)
-            m = load_catalog().get(endpoint) if endpoint else None
+            _p, m = _lookup(key)
             ignored = describe(m, tab)["ignored"] if m else []
             out = [gr.update(label=_accordion_label(on, registry), open=on) if on else
                    gr.update(label=_accordion_label(on, registry)),
                    gr.update(visible=registry and not on), gr.update(visible=registry and not on),
-                   gr.update(visible=on or not registry), _state(tab, on, endpoint, ignored)]
+                   gr.update(visible=on or not registry), _state(tab, on, key, ignored, layout_format(m))]
             if generate is not None:
                 out.append(gr.update(value="Generate (API)" if on else "Generate"))
             return out
@@ -175,47 +226,104 @@ class CloudApiScript(scripts.Script):
         else:
             wire(enable)
 
-        def on_model(endpoint, enable_value):
-            m = load_catalog().get(endpoint) if endpoint else None
+        model_outputs = [info, mapping, footer, json_accordion, json_box, state, favorite, *slots]
+
+        def describe_model(key, enable_value):
+            """Updates for model_outputs when the model is `key` (or none)."""
+            p, m = _lookup(key)
             if m is None:
-                return [gr.update()] * (7 + len(slots))
-            shared.opts.data[f"cloud_api_model_{tab}"] = endpoint
+                d = dict(EMPTY_DESCRIPTION, info=_empty_note(p) + _key_note(p))
+                return [d["info"], "", "", gr.update(label=d["json_label"]), gr.update(placeholder=""),
+                        _state(tab, is_on_now(enable_value), None, []), gr.update(value=NO_STAR),
+                        *[gr.update(visible=False) for _ in slots]]
             d = describe(m, tab)
-            return [d["info"], d["mapping"], d["footer"], gr.update(label=d["json_label"]),
-                    gr.update(placeholder=d["json_help"]), _state(tab, is_on_now(enable_value), endpoint, d["ignored"]),
-                    gr.update(value=STAR if endpoint in forge.favorites() else NO_STAR),
+            return [d["info"] + _key_note(p), d["mapping"], d["footer"], gr.update(label=d["json_label"]),
+                    gr.update(placeholder=d["json_help"]),
+                    _state(tab, is_on_now(enable_value), key, d["ignored"], layout_format(m)),
+                    gr.update(value=STAR if key in forge.favorites() else NO_STAR),
                     *[gr.update(**u) for u in updates(plan_slots(m, tab))]]
 
-        model.change(on_model, inputs=[model, enable],
-                     outputs=[info, mapping, footer, json_accordion, json_box, state, favorite, *slots],
-                     queue=False, show_progress=False)
+        def on_model(key, enable_value):
+            p, m = _lookup(key)
+            if m is not None:
+                shared.opts.data[f"cloud_api_model_{tab}"] = key
+                shared.opts.data[f"cloud_api_model_{tab}_{p.id}"] = key
+            return describe_model(key, enable_value)
 
-        def on_favorite(endpoint):
-            if not endpoint:
+        model.change(on_model, inputs=[model, enable], outputs=model_outputs, queue=False, show_progress=False)
+
+        def on_provider(provider_id, current, enable_value):
+            """New provider: its model list, keeping the model already there when it belongs to it (a pasted
+            infotext sets both at once)."""
+            shared.opts.data[f"cloud_api_provider_{tab}"] = provider_id
+            options = _choices(tab, provider_id)
+            key = _initial_model(tab, provider_id, options, current)
+            return [gr.update(choices=options, value=key, label=_model_label(tab, options)),
+                    *describe_model(key, enable_value)]
+
+        provider.change(on_provider, inputs=[provider, model, enable], outputs=[model, *model_outputs], queue=False,
+                        show_progress=False)
+
+        def on_refresh(provider_id, current, enable_value):
+            p = providers.get(provider_id)
+            key_value = forge.provider_key(p.id)
+            if p.fetch is None:
+                gr.Info(f"{p.label}'s model list ships with the extension; nothing to download.")
+                return on_provider(provider_id, current, enable_value)
+            if p.key_for_catalog and not key_value:
+                gr.Warning(f"Add your {p.label} key in Settings → Cloud API first (and apply the settings).")
+                return on_provider(provider_id, current, enable_value)
+            try:
+                catalog = save_downloaded(p.id, p.fetch(key_value or None))
+            except CloudError as e:
+                gr.Warning(str(e))
+                return on_provider(provider_id, current, enable_value)
+            except Exception as e:  # network trouble: say it, keep the old list
+                forge.log(f"could not download the {p.label} model list: {e}")
+                gr.Warning(f"Could not download the {p.label} model list: {e}")
+                return on_provider(provider_id, current, enable_value)
+            gr.Info(f"{p.label}: {len(catalog.models)} models downloaded.")
+            return on_provider(provider_id, current, enable_value)
+
+        refresh.click(on_refresh, inputs=[provider, model, enable], outputs=[model, *model_outputs],
+                      show_progress="minimal")
+
+        def on_favorite(key, provider_id):
+            if not key:
                 return gr.update(), gr.update()
-            favs = forge.toggle_favorite(endpoint)
-            return gr.update(choices=_choices(tab), value=endpoint), gr.update(value=STAR if endpoint in favs else NO_STAR)
+            favs = forge.toggle_favorite(key)
+            return (gr.update(choices=_choices(tab, provider_id), value=key),
+                    gr.update(value=STAR if key in favs else NO_STAR))
 
-        favorite.click(on_favorite, inputs=[model], outputs=[model, favorite], queue=False, show_progress=False)
+        favorite.click(on_favorite, inputs=[model, provider], outputs=[model, favorite], queue=False,
+                       show_progress=False)
 
-        valid = {value for _, value in choices}
+        def pasted_key(d):
+            if not d.get("Cloud model"):
+                return gr.skip()
+            pid = d.get("Cloud provider") if d.get("Cloud provider") in providers.PROVIDERS else providers.DEFAULT
+            key = providers.model_key(pid, d["Cloud model"])
+            return key if load_catalog(pid).get(d["Cloud model"]) else gr.skip()
+
         self.infotext_fields = [
-            (model, lambda d: d.get("Cloud model") if d.get("Cloud model") in valid else gr.skip()),
+            (provider, lambda d: d.get("Cloud provider") if d.get("Cloud provider") in providers.PROVIDERS else
+             ("fal" if d.get("Cloud model") else gr.skip())),
+            (model, pasted_key),
             (json_box, lambda d: d.get("Cloud options", "") if d.get("Cloud model") else gr.skip()),
         ]
         return [enable, model, json_box, *slots]
 
-    def before_process(self, p, enable, endpoint, json_text, *slot_values):
+    def before_process(self, p, enable, key, json_text, *slot_values):
         active = forge.current_preset_is_api() if forge.has_preset_registry() else bool(enable)
-        if not active or not endpoint:
+        if not active or not key:
             return
-        model = load_catalog().get(endpoint)
+        provider, model = _lookup(key)
         if model is None:
             return
         tab = "img2img" if self.is_img2img else "txt2img"
         plain, pictures = collect(plan_slots(model, tab), list(slot_values))
-        p._cloud_api_job = forge.Job(endpoint=endpoint, options=plain, pictures=pictures, json_text=json_text or "",
-                                     stitch=forge.stitch_pictures(p))
+        p._cloud_api_job = forge.Job(endpoint=model["endpoint_id"], provider=provider.id, options=plain,
+                                     pictures=pictures, json_text=json_text or "", stitch=forge.stitch_pictures(p))
         forge.defer_model_load(p)
 
 

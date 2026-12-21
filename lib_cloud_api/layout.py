@@ -263,3 +263,17 @@ def apply_layout(model: dict, prompt: str) -> LayoutResult:
                 count = f"{len(built)} box" + ("es" if len(built) != 1 else "")
                 out.uses.append(("Regional Boxes layout", f"{layout_field} ({count})"))
     return out
+
+
+def layout_format(model: dict | None) -> str:
+    """The Regional Boxes format whose layout this model takes from the prompt: "moss" (VGL), "ideogram"
+    (structured caption), "coords" (bounding boxes or regions), or "" when it takes none. Published to the page so
+    Regional Boxes' Auto follows the model's fields, whatever the provider."""
+    by = inputs_by_name(model or {})
+    if "vgl" in by:
+        return "moss"
+    if "structured_prompt" in by:
+        return "ideogram"
+    if "bounding_boxes" in by or "regions" in by:
+        return "coords"
+    return ""

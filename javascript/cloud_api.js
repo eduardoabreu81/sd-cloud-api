@@ -1,21 +1,22 @@
 // Cloud API for Forge Neo: the page side.
 //
 // The Python side writes a small JSON state per tab into a hidden textbox (#script_<tab>_cloud_api_state):
-// {tab, active, endpoint, ignored}. From it this script:
+// {tab, active, provider, model, endpoint, layout, ignored}. From it this script:
 //   - marks <body> (cxa-active-<tab>, cxa-ignore-<control>-<tab>) so style.css hides the controls a hosted model
 //     never uses (sampler, schedule, refiner) and dims those the chosen model ignores;
 //   - asks before a Generate that the server estimates above the limit in Settings → Cloud API;
 //   - blocks Generate forever while the API preset is on: its menu entry is disabled, and a loop already running
 //     is stopped, so no paid request repeats by itself;
-//   - publishes window.sdCloudApi = {txt2img: {active, endpoint}, img2img: {...}} and fires "sd-cloud-api-change",
-//     for other extensions (Regional Boxes picks its layout format from the cloud model).
+//   - publishes window.sdCloudApi = {txt2img: {active, provider, endpoint, layout}, img2img: {...}} and fires
+//     "sd-cloud-api-change", for other extensions (Regional Boxes picks its layout format from `layout`: "coords",
+//     "moss", "ideogram" or "" when the model takes no layout).
 
 (function () {
     "use strict";
 
     const TABS = ["txt2img", "img2img"];
     const IGNORABLE = ["steps", "cfg", "neg", "denoise"];
-    const EMPTY = {active: false, endpoint: "", ignored: []};
+    const EMPTY = {active: false, provider: "", model: "", endpoint: "", layout: "", ignored: []};
     let published = "";
 
     function app() {
@@ -27,7 +28,10 @@
         if (!box || !box.value) return EMPTY;
         try {
             const s = JSON.parse(box.value);
-            return {active: !!s.active, endpoint: s.endpoint || "", ignored: Array.isArray(s.ignored) ? s.ignored : []};
+            return {
+                active: !!s.active, provider: s.provider || "", model: s.model || s.endpoint || "",
+                endpoint: s.endpoint || "", layout: s.layout || "", ignored: Array.isArray(s.ignored) ? s.ignored : [],
+            };
         } catch (e) {
             return EMPTY;
         }
@@ -38,7 +42,7 @@
         const snapshot = {};
         for (const tab of TABS) {
             const s = stateOf(tab);
-            snapshot[tab] = {active: s.active, endpoint: s.endpoint};
+            snapshot[tab] = {active: s.active, provider: s.provider, endpoint: s.endpoint, layout: s.layout};
             body.classList.toggle(`cxa-active-${tab}`, s.active);
             for (const key of IGNORABLE) body.classList.toggle(`cxa-ignore-${key}-${tab}`, s.active && s.ignored.includes(key));
         }
@@ -67,9 +71,9 @@
         return out;
     }
 
-    async function estimate(tab, endpoint) {
+    async function estimate(tab, model) {
         const payload = {
-            tab, endpoint,
+            tab, model,
             width: numberIn(`${tab}_width`), height: numberIn(`${tab}_height`),
             batch_size: numberIn(`${tab}_batch_size`), batch_count: numberIn(`${tab}_batch_count`),
             dropdowns: dropdownValues(tab),
@@ -100,7 +104,7 @@
         try {
             let go = true;
             try {
-                const r = await estimate(tab, s.endpoint);
+                const r = await estimate(tab, s.model);
                 if (r.confirm) go = window.confirm(`${r.message}\n\nGenerate (API)?`);
             } catch (err) {
                 go = window.confirm("Cloud API could not estimate the price of this Generate.\n\nGenerate (API) anyway?");

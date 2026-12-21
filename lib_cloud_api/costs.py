@@ -7,7 +7,8 @@ from .pricing import estimate, money
 
 
 def run_estimate(model: dict, price: dict | None, *, tab: str, width: int, height: int, batch_size: int,
-                 batch_count: int, options: dict | None = None, limit: float = 0.25) -> dict:
+                 batch_count: int, options: dict | None = None, limit: float = 0.25,
+                 price_note: str = "This provider lists no price this extension can read; check the model page.") -> dict:
     """{"usd", "images", "confirm", "message"} for batch_count x batch_size pictures.
 
     Ask when the estimate is above `limit`, and when there is no estimate for more than one picture: a model without
@@ -23,7 +24,7 @@ def run_estimate(model: dict, price: dict | None, *, tab: str, width: int, heigh
     plural = "1 picture" if images == 1 else f"{images} pictures"
     if one is None:
         return {"usd": None, "images": images, "confirm": images > 1,
-                "message": f"{plural} with {title}. fal lists no price this extension can read; check it on fal's model page."}
+                "message": f"{plural} with {title}. {price_note}"}
     usd = one * max(1, int(batch_count))
     over = usd > limit
     message = f"{plural} with {title}: about {money(usd)}" + (f", above your {money(limit)} limit." if over else ".")

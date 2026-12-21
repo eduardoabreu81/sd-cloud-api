@@ -1,0 +1,5360 @@
+{
+ "version": 1,
+ "provider": "openrouter",
+ "built_at": "2026-12-21T01:46:12Z",
+ "source": "https://openrouter.ai/api/v1/images/models",
+ "model_count": 69,
+ "models": [
+  {
+   "endpoint_id": "meta/muse-image-2",
+   "title": "Muse Image 2",
+   "lab": "Meta",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Muse Image 2 is an image generation and editing model from Meta and the successor to Muse Image. It creates images from text prompts and edits existing images from plain-language...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "512",
+      "768",
+      "1K",
+      "1.5K",
+      "2K",
+      "2.5K",
+      "3.5K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:3",
+      "1:4",
+      "2:1",
+      "2:3",
+      "3:1",
+      "2.35:1",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:2",
+      "5:4",
+      "5:7",
+      "7:5",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    }
+   ],
+   "pricing": "$0.01 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.01
+   },
+   "routed_by": "Meta"
+  },
+  {
+   "endpoint_id": "google/gemini-nano-banana-3",
+   "title": "Nano Banana 3",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.1. It accepts text and image inputs and returns images with optional text....",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K",
+      "8K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "1:8",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "8:1",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google Vertex"
+  },
+  {
+   "endpoint_id": "recraft/remove-background",
+   "title": "Remove Background",
+   "lab": "Recraft",
+   "category": "image-to-image",
+   "tabs": [
+    "img2img"
+   ],
+   "description": "Recraft Remove Background is Recraft's image tool that removes the background from a photo or illustration and returns the subject on a transparent background. It takes one input image (PNG,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": false,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (1 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    }
+   ],
+   "pricing": "$0.01 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.01
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v2",
+   "title": "Recraft V2",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img"
+   ],
+   "description": "Recraft V2 is an earlier-generation, lower-cost image generation model from Recraft. It takes text input and produces raster image output across multiple aspect ratios. Supports the following `image_config` parameters: `style`...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.022 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.022
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux-3-1-image",
+   "title": "FLUX 3.1 Image",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "FLUX 3.1 Image is Black Forest Labs' image generation and editing model. It supports text-to-image and multi-reference editing with up to 10 input images, across six resolution tiers from 1K...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "1.5K",
+      "2K",
+      "2.5K",
+      "3.5K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "21:9",
+      "2:1",
+      "16:9",
+      "3:2",
+      "7:5",
+      "4:3",
+      "5:4",
+      "1:1",
+      "4:5",
+      "3:4",
+      "5:7",
+      "2:3",
+      "9:16",
+      "1:2",
+      "9:21",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "jpeg",
+      "png"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "low",
+      "high"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.01125 low 1k, $0.018 low 1.5k, $0.03 low 2k, $0.0495 low 2.5k, $0.06675 low 3.5k, $0.0825 low 4k, $0.0225 high 1k, $0.0315 high 1.5k, $0.045 high 2k, $0.0975 high 2.5k, $0.15225 high 3.5k, $0.21 high 4k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "low",
+       "1k"
+      ],
+      0.01125
+     ],
+     [
+      [
+       "low",
+       "1.5k"
+      ],
+      0.018
+     ],
+     [
+      [
+       "low",
+       "2k"
+      ],
+      0.03
+     ],
+     [
+      [
+       "low",
+       "2.5k"
+      ],
+      0.0495
+     ],
+     [
+      [
+       "low",
+       "3.5k"
+      ],
+      0.06675
+     ],
+     [
+      [
+       "low",
+       "4k"
+      ],
+      0.0825
+     ],
+     [
+      [
+       "high",
+       "1k"
+      ],
+      0.0225
+     ],
+     [
+      [
+       "high",
+       "1.5k"
+      ],
+      0.0315
+     ],
+     [
+      [
+       "high",
+       "2k"
+      ],
+      0.045
+     ],
+     [
+      [
+       "high",
+       "2.5k"
+      ],
+      0.0975
+     ],
+     [
+      [
+       "high",
+       "3.5k"
+      ],
+      0.15225
+     ],
+     [
+      [
+       "high",
+       "4k"
+      ],
+      0.21
+     ]
+    ]
+   },
+   "routed_by": "Black Forest Labs"
+  },
+  {
+   "endpoint_id": "microsoft/mai-image-2.7-flash",
+   "title": "MAI-Image-2.7 Flash",
+   "lab": "Microsoft AI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "MAI-Image-2.7 Flash is the lower-latency, lower-cost member of the [MAI-Image-2.7](/microsoft/mai-image-2.7) family from Microsoft AI, built for latency-sensitive, high-throughput image generation and editing at comparable quality to the precision tier. It...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 5,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 5)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "3:2",
+      "2:3",
+      "auto"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "opaque",
+      "transparent"
+     ]
+    }
+   ],
+   "pricing": "$10.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Azure"
+  },
+  {
+   "endpoint_id": "microsoft/mai-image-2.7",
+   "title": "MAI-Image-2.7",
+   "lab": "Microsoft AI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "MAI-Image-2.7 is an image generation and editing model from Microsoft AI, the precision tier of the MAI-Image-2.7 family alongside the faster [MAI-Image-2.7 Flash](/microsoft/mai-image-2.7-flash). It is suited for design-ready visuals and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 5,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 5)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "3:2",
+      "2:3",
+      "auto"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "opaque",
+      "transparent"
+     ]
+    }
+   ],
+   "pricing": "$34.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Azure"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-flash-v2",
+   "title": "Recraft V4.1 Flash V2",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img"
+   ],
+   "description": "Recraft V4.1 Flash V2 is a text-to-image model from Recraft, an updated version of [Recraft V4.1 Flash](/recraft/recraft-v4.1-flash) in the speed tier of the V4.1 family. It is suited for rapid...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.007 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.007
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "tencent/hy-world-2.1-panorama",
+   "title": "HY-World 2.1 Panorama",
+   "lab": "Tencent",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img"
+   ],
+   "description": "HY-World 2.1 Panorama is a 360-degree panorama generation model from Tencent, part of the Hunyuan World family. It turns a single text prompt into one high-resolution equirectangular panorama suitable for...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    }
+   ],
+   "pricing": "$1.60 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Tencent Cloud"
+  },
+  {
+   "endpoint_id": "bytedance-seed/seedream-5-5",
+   "title": "Seedream 5.5",
+   "lab": "ByteDance Seed",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Seedream 5.5 is an image generation and editing model from ByteDance Seed. It is suited for creating images from text prompts and for editing or combining existing images, using up...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "1.5K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.02 base, $0.035 high resolution, $0.079 ultra high resolution",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.02
+     ],
+     [
+      [
+       "high",
+       "resolution"
+      ],
+      0.035
+     ],
+     [
+      [
+       "ultra",
+       "high",
+       "resolution"
+      ],
+      0.079
+     ]
+    ]
+   },
+   "routed_by": "Seed"
+  },
+  {
+   "endpoint_id": "minimax/minimax-h3-image-highspeed",
+   "title": "MiniMax H3 Image Highspeed",
+   "lab": "MiniMax",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "MiniMax H3 Image Highspeed is the faster version of MiniMax's H3 Image model. It takes the same inputs and limits as MiniMax H3 Image: it creates images from text prompts...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:3",
+      "2:1",
+      "2:3",
+      "3:1",
+      "2.35:1",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:2",
+      "5:4",
+      "5:7",
+      "7:5",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "jpeg",
+      "png",
+      "webp"
+     ]
+    }
+   ],
+   "pricing": "$7.60 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "MiniMax"
+  },
+  {
+   "endpoint_id": "minimax/minimax-h3-image",
+   "title": "MiniMax H3 Image",
+   "lab": "MiniMax",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "MiniMax H3 Image is MiniMax's image generation and editing model. It creates images from text prompts and edits or composes images from 1 to 16 reference images, with output up...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:3",
+      "2:1",
+      "2:3",
+      "3:1",
+      "2.35:1",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:2",
+      "5:4",
+      "5:7",
+      "7:5",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "jpeg",
+      "png",
+      "webp"
+     ]
+    }
+   ],
+   "pricing": "$3.80 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "MiniMax"
+  },
+  {
+   "endpoint_id": "openai/gpt-image-2.6-sunburst",
+   "title": "GPT Image 2.6 Sunburst",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "GPT Image 2.6 Sunburst is OpenAI's image generation and editing model optimized for detail: dense compositions, text-heavy layouts, and edits that keep details consistent from one edit to the next...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto",
+      "4:5",
+      "5:4",
+      "2:1",
+      "1:2",
+      "3:1",
+      "1:3"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp",
+      "gif"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "OpenAI"
+  },
+  {
+   "endpoint_id": "openai/gpt-image-2.6-flare",
+   "title": "GPT Image 2.6 Flare",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "GPT Image 2.6 Flare is OpenAI's image generation and editing model optimized for speed: fast iteration and interactive text-to-image and image-to-image workflows, generating about 50% faster than GPT Image 2.5....",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto",
+      "4:5",
+      "5:4",
+      "2:1",
+      "1:2",
+      "3:1",
+      "1:3"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp",
+      "gif"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "OpenAI"
+  },
+  {
+   "endpoint_id": "sourceful/riverflow-v2.6-pro",
+   "title": "Riverflow V2.6 Pro",
+   "lab": "Sourceful",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Riverflow 2.6 Pro is the flagship model of Sourceful's Riverflow 2.6 lineup, a unified text-to-image and image-to-image family that treats generation as a production workflow: an integrated reasoning model plans...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.13 base, $0.15 2k, $0.17 4k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.13
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.15
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.17
+     ]
+    ]
+   },
+   "routed_by": "Sourceful"
+  },
+  {
+   "endpoint_id": "qwen/qwen-image-2.1-turbo",
+   "title": "Qwen Image 2.1 Turbo",
+   "lab": "Qwen",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Qwen Image 2.1 Turbo is the fast, lower-cost tier of the Qwen Image 2.1 series from Qwen, for image generation and editing where throughput and price matter more than peak...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:4",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9",
+      "9:21"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.0184 1k, $0.0184 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "1k"
+      ],
+      0.0184
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.0184
+     ]
+    ]
+   },
+   "routed_by": "Alibaba Cloud Int."
+  },
+  {
+   "endpoint_id": "qwen/qwen-image-2.1-pro",
+   "title": "Qwen Image 2.1 Pro",
+   "lab": "Qwen",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Qwen Image 2.1 Pro is an image generation and editing model from Qwen, the higher-quality tier of the Qwen Image 2.1 series. Choose it over Qwen Image 2.1 Turbo when...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:4",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9",
+      "9:21"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.046 1k, $0.046 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "1k"
+      ],
+      0.046
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.046
+     ]
+    ]
+   },
+   "routed_by": "Alibaba Cloud Int."
+  },
+  {
+   "endpoint_id": "krea/k3-edit",
+   "title": "K3 Edit",
+   "lab": "Krea",
+   "category": "image-to-image",
+   "tabs": [
+    "img2img"
+   ],
+   "description": "Krea K3 Edit is an image-to-image editing model from Krea. It takes one to eight reference images plus a text prompt and returns a single edited image, following instructions that...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": false,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": true,
+     "min": 1,
+     "max": 8,
+     "wire": "input_references",
+     "description": "Reference pictures (1 to 8)"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:2",
+      "16:9",
+      "4:5",
+      "2:3",
+      "9:16"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.03 base, $0.06 2k, $0.02 high thinking surcharge",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.03
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.06
+     ],
+     [
+      [
+       "high",
+       "thinking",
+       "surcharge"
+      ],
+      0.02
+     ]
+    ]
+   },
+   "routed_by": "Krea"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux-3-image-klein",
+   "title": "FLUX 3 Image Klein",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "FLUX 3 Image Klein is an open-weights image generation and editing model from Black Forest Labs. It is suited for text-to-image, multi-reference editing that keeps characters and subjects consistent across...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "768",
+      "1K",
+      "1.5K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "21:9",
+      "2:1",
+      "16:9",
+      "3:2",
+      "7:5",
+      "4:3",
+      "5:4",
+      "1:1",
+      "4:5",
+      "3:4",
+      "5:7",
+      "2:3",
+      "9:16",
+      "1:2",
+      "9:21",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "jpeg",
+      "png"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.008 768, $0.009 1k, $0.011 1.5k, $0.014 2k, $0.036 4k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "768"
+      ],
+      0.008
+     ],
+     [
+      [
+       "1k"
+      ],
+      0.009
+     ],
+     [
+      [
+       "1.5k"
+      ],
+      0.011
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.014
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.036
+     ]
+    ]
+   },
+   "routed_by": "Black Forest Labs"
+  },
+  {
+   "endpoint_id": "google/gemini-nano-banana-2.1",
+   "title": "Nano Banana 2.1",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's image generation and editing model on the Flash tier, succeeding Nano Banana 2 and Nano Banana Pro. It improves product recontextualization,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "1:8",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "8:1",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google Vertex"
+  },
+  {
+   "endpoint_id": "tencent/hy-image-v3.5-preview",
+   "title": "Hy Image 3.5 Preview",
+   "lab": "Tencent",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Hy Image 3.5 Preview is a unified image generation and editing model from Tencent. It handles text-to-image, image-to-image, and multi-turn editing through one endpoint, taking up to 20 reference images...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 20,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 20)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "1.5K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:4",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9"
+     ]
+    }
+   ],
+   "pricing": "$1.60 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Tencent Cloud"
+  },
+  {
+   "endpoint_id": "bytedance-seed/seedream-5-0-flash",
+   "title": "Seedream 5.0 Flash",
+   "lab": "ByteDance Seed",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Seedream 5.0 Flash is an image generation and editing model from ByteDance Seed. It is the fast, cost-efficient tier of the Seedream 5.0 family, suited for high-volume production and interactive...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "1.5K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    }
+   ],
+   "pricing": "$0.018 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.018
+   },
+   "routed_by": "Seed"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux-3-image",
+   "title": "FLUX 3 Image",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "FLUX.3 Image is Black Forest Labs' flagship image generation and editing model. It handles text-to-image and multi-reference editing with up to 10 input images, and renders at fixed resolution tiers...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "768",
+      "1K",
+      "1.5K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "21:9",
+      "2:1",
+      "16:9",
+      "3:2",
+      "7:5",
+      "4:3",
+      "5:4",
+      "1:1",
+      "4:5",
+      "3:4",
+      "5:7",
+      "2:3",
+      "9:16",
+      "1:2",
+      "9:21",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.041 768, $0.048 1k, $0.07 1.5k, $0.1 2k, $0.607 4k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "768"
+      ],
+      0.041
+     ],
+     [
+      [
+       "1k"
+      ],
+      0.048
+     ],
+     [
+      [
+       "1.5k"
+      ],
+      0.07
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.1
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.607
+     ]
+    ]
+   },
+   "routed_by": "Black Forest Labs"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-flash",
+   "title": "Recraft V4.1 Flash",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img"
+   ],
+   "description": "Recraft V4.1 Flash is a text-to-image model from Recraft, the speed and cost tier of the V4.1 family. It generates ~1K raster images in about 1.5 seconds end to end,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.007 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.007
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "openai/gpt-image-2.5-sunburst",
+   "title": "GPT Image 2.5 Sunburst",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "GPT Image 2.5 Sunburst is an image generation and editing model from OpenAI, positioned as the precision-oriented tier of the GPT Image 2.5 series. It is suited to detailed creative...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto",
+      "4:5",
+      "5:4",
+      "2:1",
+      "1:2",
+      "3:1",
+      "1:3"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "OpenAI"
+  },
+  {
+   "endpoint_id": "openai/gpt-image-2.5-flare",
+   "title": "GPT Image 2.5 Flare",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "GPT Image 2.5 Flare is an image generation and editing model from OpenAI, positioned as the speed-oriented tier of the GPT Image 2.5 series. It is suited to high-volume everyday...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto",
+      "4:5",
+      "5:4",
+      "2:1",
+      "1:2",
+      "3:1",
+      "1:3"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "OpenAI"
+  },
+  {
+   "endpoint_id": "microsoft/mai-image-2.6",
+   "title": "MAI-Image-2.6",
+   "lab": "Microsoft AI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "MAI-Image-2.6 is an image generation and editing model from Microsoft AI, the precision tier of the MAI-Image-2.6 family alongside the faster [MAI-Image-2.6 Flash](/microsoft/mai-image-2.6-flash). It is suited for design-ready visuals and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 5,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 5)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "3:2",
+      "2:3",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$38.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Azure"
+  },
+  {
+   "endpoint_id": "microsoft/mai-image-2.6-flash",
+   "title": "MAI-Image-2.6 Flash",
+   "lab": "Microsoft AI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "MAI-Image-2.6 Flash is the lower-latency, lower-cost member of the [MAI-Image-2.6](/microsoft/mai-image-2.6) family from Microsoft AI, built for latency-sensitive, high-throughput production image generation and editing at comparable quality to the precision tier....",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 5,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 5)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "3:2",
+      "2:3",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$19.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Azure"
+  },
+  {
+   "endpoint_id": "meta/muse-image",
+   "title": "Muse Image",
+   "lab": "Meta",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Muse Image is an agentic image generation model from Meta that generates and edits images from text and reference images. Unlike single-pass image models, it reasons before it renders, breaking...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:3",
+      "1:4",
+      "1:8",
+      "2:1",
+      "2:3",
+      "3:1",
+      "2.35:1",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:2",
+      "5:4",
+      "5:7",
+      "7:5",
+      "8:1",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    }
+   ],
+   "pricing": "$0.01 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.01
+   },
+   "routed_by": "Meta"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-styles-pro",
+   "title": "Recraft V4 Styles Pro",
+   "lab": "Recraft",
+   "category": "image-to-image",
+   "tabs": [
+    "img2img"
+   ],
+   "description": "Recraft V4 Styles Pro is a style-consistent image generation model from Recraft. Every request requires at least one style reference image and generates a new image that reproduces the reference's...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": false,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": true,
+     "min": 1,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (1 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.1 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.1
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-styles-vector",
+   "title": "Recraft V4 Styles Vector",
+   "lab": "Recraft",
+   "category": "image-to-image",
+   "tabs": [
+    "img2img"
+   ],
+   "description": "Recraft V4 Styles Vector is a style-consistent image generation model from Recraft. Every request requires at least one style reference image and generates a new image that reproduces the reference's...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": false,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": true,
+     "min": 1,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (1 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "svg"
+     ]
+    }
+   ],
+   "pricing": "$0.05 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.05
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-styles-pro-vector",
+   "title": "Recraft V4 Styles Pro Vector",
+   "lab": "Recraft",
+   "category": "image-to-image",
+   "tabs": [
+    "img2img"
+   ],
+   "description": "Recraft V4 Styles Pro Vector is a style-consistent image generation model from Recraft. Every request requires at least one style reference image and generates a new image that reproduces the...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": false,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": true,
+     "min": 1,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (1 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "svg"
+     ]
+    }
+   ],
+   "pricing": "$0.12 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.12
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-styles",
+   "title": "Recraft V4 Styles",
+   "lab": "Recraft",
+   "category": "image-to-image",
+   "tabs": [
+    "img2img"
+   ],
+   "description": "Recraft V4 Styles is a style-consistent image generation model from Recraft. Every request requires at least one style reference image and generates a new image that reproduces the reference's rendering...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": false,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": true,
+     "min": 1,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (1 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.035 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.035
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "bytedance-seed/seedream-5-0-lite",
+   "title": "Seedream 5.0 Lite",
+   "lab": "ByteDance Seed",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Seedream 5.0 Lite is an image generation model from ByteDance Seed. It is suited for professional visual creation that benefits from web-connected retrieval, complex-prompt comprehension, visual references, and broad knowledge...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 4,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "$0.035 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.035
+   },
+   "routed_by": "Seed"
+  },
+  {
+   "endpoint_id": "bytedance-seed/seedream-5-0-pro",
+   "title": "Seedream 5.0 Pro",
+   "lab": "ByteDance Seed",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Seedream 5.0 Pro is an image generation and editing model from ByteDance Seed. It is suited for commercial visual-production workflows that require precise editing control, lifelike scenes, and natural rendering.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "1.5K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.045 base, $0.09 high resolution",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.045
+     ],
+     [
+      [
+       "high",
+       "resolution"
+      ],
+      0.09
+     ]
+    ]
+   },
+   "routed_by": "Seed"
+  },
+  {
+   "endpoint_id": "x-ai/grok-imagine-image-2.0",
+   "title": "Grok Imagine Image 2.0",
+   "lab": "xAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Grok Imagine Image 2.0 is an image generation and editing model from xAI. It is suited for creating images from text prompts and editing images from references, with low and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 5,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 5)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:4",
+      "4:3",
+      "9:16",
+      "16:9",
+      "2:3",
+      "3:2",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "1:2",
+      "2:1",
+      "auto",
+      "21:9",
+      "5:2"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "low",
+      "medium",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.04 low 1k, $0.06 low 2k, $0.06 medium 1k, $0.08 medium 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "low",
+       "1k"
+      ],
+      0.04
+     ],
+     [
+      [
+       "low",
+       "2k"
+      ],
+      0.06
+     ],
+     [
+      [
+       "medium",
+       "1k"
+      ],
+      0.06
+     ],
+     [
+      [
+       "medium",
+       "2k"
+      ],
+      0.08
+     ]
+    ]
+   },
+   "routed_by": "SpaceXSI"
+  },
+  {
+   "endpoint_id": "qwen/qwen-image-3-pro",
+   "title": "Qwen Image 3 Pro",
+   "lab": "Qwen",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Qwen Image 3 Pro is an image generation and editing model from Qwen. It supports precise rendering of text and details as small as 10px, along with richer world knowledge...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 3)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:4",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.04 1k, $0.075 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "1k"
+      ],
+      0.04
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.075
+     ]
+    ]
+   },
+   "routed_by": "Alibaba Cloud Int."
+  },
+  {
+   "endpoint_id": "qwen/qwen-image-3",
+   "title": "Qwen Image 3",
+   "lab": "Qwen",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Qwen Image 3 is a unified image generation and editing model from Qwen. It supports precise rendering of text and details as small as 10px, along with a richer world...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 3)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "1:4",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.03 1k, $0.03 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [
+       "1k"
+      ],
+      0.03
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.03
+     ]
+    ]
+   },
+   "routed_by": "Alibaba Cloud Int."
+  },
+  {
+   "endpoint_id": "krea/krea-2-large",
+   "title": "Krea 2 Large",
+   "lab": "Krea",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Krea 2 Large is Krea's high-capability image generation model, more than twice the size of Krea 2 Medium. Its lighter post-training gives images a rawer, more textured, and flexible character,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:2",
+      "16:9",
+      "2.35:1",
+      "4:5",
+      "3:4",
+      "2:3",
+      "9:16"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.06 base, $0.065 style references, $0.07 moodboards",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.06
+     ],
+     [
+      [
+       "style",
+       "references"
+      ],
+      0.065
+     ],
+     [
+      [
+       "moodboards"
+      ],
+      0.07
+     ]
+    ]
+   },
+   "routed_by": "Krea"
+  },
+  {
+   "endpoint_id": "krea/krea-2-medium",
+   "title": "Krea 2 Medium",
+   "lab": "Krea",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Krea 2 Medium is Krea's balanced, cost-efficient image generation model and a practical starting point for a broad range of use cases. Its extensive post-training supports stable, consistent generations, with...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:2",
+      "16:9",
+      "2.35:1",
+      "4:5",
+      "3:4",
+      "2:3",
+      "9:16"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.03 base, $0.035 style references, $0.04 moodboards",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.03
+     ],
+     [
+      [
+       "style",
+       "references"
+      ],
+      0.035
+     ],
+     [
+      [
+       "moodboards"
+      ],
+      0.04
+     ]
+    ]
+   },
+   "routed_by": "Krea"
+  },
+  {
+   "endpoint_id": "krea/krea-2-medium-turbo",
+   "title": "Krea 2 Medium Turbo",
+   "lab": "Krea",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Krea 2 Medium Turbo is a distilled, speed-focused variant of Krea 2 Medium from Krea. It is designed for rapid iteration and graphic design exploration where fast generation is the...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:2",
+      "16:9",
+      "2.35:1",
+      "4:5",
+      "3:4",
+      "2:3",
+      "9:16"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.015 base, $0.0175 style references, $0.02 moodboards",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.015
+     ],
+     [
+      [
+       "style",
+       "references"
+      ],
+      0.0175
+     ],
+     [
+      [
+       "moodboards"
+      ],
+      0.02
+     ]
+    ]
+   },
+   "routed_by": "Krea"
+  },
+  {
+   "endpoint_id": "google/gemini-3.1-flash-lite-image",
+   "title": "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image) is Google's fastest, most cost-efficient Gemini image model, built for high-velocity developer pipelines and rapid-fire visual exploration. It delivers text-to-image generation...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "1:8",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "8:1",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google Vertex"
+  },
+  {
+   "endpoint_id": "openai/gpt-image-2",
+   "title": "GPT Image 2",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "OpenAI's latest image generation model. Supports high-fidelity image generation and editing via the dedicated Images API.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto",
+      "4:5",
+      "5:4",
+      "2:1",
+      "1:2",
+      "3:1",
+      "1:3"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "opaque"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "OpenAI"
+  },
+  {
+   "endpoint_id": "google/gemini-3.1-flash-image",
+   "title": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Gemini 3.1 Flash Image, a.k.a. \"Nano Banana 2,\" is Google’s latest state of the art image generation and editing model, delivering Pro-level visual quality at Flash speed. It combines advanced...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "512",
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "1:8",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "8:1",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$60.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google AI Studio"
+  },
+  {
+   "endpoint_id": "google/gemini-3-pro-image",
+   "title": "Nano Banana Pro (Gemini 3 Pro Image)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Nano Banana Pro is Google’s most advanced image-generation and editing model, built on Gemini 3 Pro. It extends the original Nano Banana with significantly improved multimodal reasoning, real-world grounding, and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$120.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google AI Studio"
+  },
+  {
+   "endpoint_id": "sourceful/riverflow-v2.5-pro",
+   "title": "Riverflow V2.5 Pro",
+   "lab": "Sourceful",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Riverflow V2.5 Pro is the most powerful variant of Sourceful's Riverflow 2.5 lineup, best for top-tier control and quality-sensitive outputs. The Riverflow 2.5 series is a unified text-to-image and image-to-image...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.13 base, $0.15 2k, $0.17 4k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.13
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.15
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.17
+     ]
+    ]
+   },
+   "routed_by": "Sourceful"
+  },
+  {
+   "endpoint_id": "sourceful/riverflow-v2.5-fast",
+   "title": "Riverflow V2.5 Fast",
+   "lab": "Sourceful",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Riverflow V2.5 Fast is the speed-optimized variant of Sourceful's Riverflow 2.5 lineup, best for production deployments and latency-critical workflows. The Riverflow 2.5 series is a unified text-to-image and image-to-image family...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 4,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 4)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "jpeg"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.019 base, $0.021 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.019
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.021
+     ]
+    ]
+   },
+   "routed_by": "Sourceful"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-pro-vector",
+   "title": "Recraft V4.1 Pro Vector",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4.1 Pro Vector is the vector (SVG) variant of Recraft V4.1 Pro, tuned for high aesthetics. It supports text and image inputs and produces higher-resolution SVG image output across...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "svg"
+     ]
+    }
+   ],
+   "pricing": "$0.3 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.3
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-vector",
+   "title": "Recraft V4.1 Vector",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4.1 Vector is the vector (SVG) variant of Recraft V4.1, tuned for high aesthetics. It supports text and image inputs and produces SVG image output across multiple aspect ratios,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "svg"
+     ]
+    }
+   ],
+   "pricing": "$0.08 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.08
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-utility-pro",
+   "title": "Recraft V4.1 Utility Pro",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4.1 Utility Pro is a general-purpose image generation model from Recraft. It supports text and image inputs with image output at ~2K resolution across multiple aspect ratios — double...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.21 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.21
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-utility",
+   "title": "Recraft V4.1 Utility",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4.1 Utility is a general-purpose image generation model from Recraft. It supports text and image inputs with image output at ~1K resolution across multiple aspect ratios, with typical generation...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.035 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.035
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1-pro",
+   "title": "Recraft V4.1 Pro",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4.1 Pro is an image generation model from Recraft tuned for high aesthetics. It supports text and image inputs with image output at ~2K resolution across multiple aspect ratios...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.21 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.21
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4.1",
+   "title": "Recraft V4.1",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4.1 is an image generation model from Recraft tuned for high aesthetics. It supports text and image inputs with image output at ~1K resolution across multiple aspect ratios, with...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.035 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.035
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-pro-vector",
+   "title": "Recraft V4 Pro Vector",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4 Pro Vector is the vector (SVG) variant of Recraft V4 Pro. It supports text and image inputs and produces vector image output across multiple aspect ratios at the...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "svg"
+     ]
+    }
+   ],
+   "pricing": "$0.3 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.3
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-vector",
+   "title": "Recraft V4 Vector",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4 Vector is the vector (SVG) variant of Recraft V4. It supports text and image inputs and produces vector image output across multiple aspect ratios. Compared to the raster...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "svg"
+     ]
+    }
+   ],
+   "pricing": "$0.08 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.08
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4-pro",
+   "title": "Recraft V4 Pro",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4 Pro is an image generation model from Recraft. It supports text and image inputs with image output at ~2K resolution across multiple aspect ratios, double the resolution of...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.25 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.25
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v4",
+   "title": "Recraft V4",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V4 is an image generation model from Recraft. It supports text and image inputs with image output at ~1K resolution across multiple aspect ratios. It delivers stronger compositional judgment,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "5:4",
+      "4:5",
+      "16:9",
+      "9:16",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.04 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.04
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "recraft/recraft-v3",
+   "title": "Recraft V3",
+   "lab": "Recraft",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Recraft V3 is an image generation model from Recraft. It supports text and image inputs with image output at ~1K resolution across multiple aspect ratios. Supports the following `image_config` parameters:...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 1)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "2:1",
+      "1:2",
+      "3:2",
+      "2:3",
+      "5:4",
+      "4:5",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "$0.04 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.04
+   },
+   "routed_by": "Recraft"
+  },
+  {
+   "endpoint_id": "openai/gpt-5.4-image-2",
+   "title": "GPT-5.4 Image 2",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "[GPT-5.4](https://openrouter.ai/openai/gpt-5.4) Image 2 combines OpenAI's GPT-5.4 model with state-of-the-art image generation capabilities from GPT Image 2. It enables rich multimodal workflows, allowing users to seamlessly move between reasoning, coding, and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 16,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 16)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto",
+      "4:5",
+      "5:4"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high"
+     ]
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "opaque"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "OpenAI"
+  },
+  {
+   "endpoint_id": "google/gemini-3.1-flash-image-preview",
+   "title": "Nano Banana 2 (Gemini 3.1 Flash Image Preview)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Gemini 3.1 Flash Image Preview, a.k.a. \"Nano Banana 2,\" is Google’s latest state of the art image generation and editing model, delivering Pro-level visual quality at Flash speed. It combines...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "512",
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "1:8",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "8:1",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$60.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google AI Studio"
+  },
+  {
+   "endpoint_id": "sourceful/riverflow-v2-pro",
+   "title": "Riverflow V2 Pro",
+   "lab": "Sourceful",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Riverflow V2 Pro is the most powerful variant of Sourceful's Riverflow 2.0 lineup, best for top-tier control and perfect text rendering. The Riverflow 2.0 series represents SOTA performance on image...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 10)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.15 base, $0.15 2k, $0.33 4k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.15
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.15
+     ],
+     [
+      [
+       "4k"
+      ],
+      0.33
+     ]
+    ]
+   },
+   "routed_by": "Sourceful"
+  },
+  {
+   "endpoint_id": "sourceful/riverflow-v2-fast",
+   "title": "Riverflow V2 Fast",
+   "lab": "Sourceful",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Riverflow V2 Fast is the fastest variant of Sourceful's Riverflow 2.0 lineup, best for production deployments and latency-critical workflows. The Riverflow 2.0 series represents SOTA performance on image generation and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 4,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 4)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    }
+   ],
+   "pricing": "Per image: $0.02 base, $0.04 2k",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.02
+     ],
+     [
+      [
+       "2k"
+      ],
+      0.04
+     ]
+    ]
+   },
+   "routed_by": "Sourceful"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux.2-klein-4b",
+   "title": "FLUX.2 Klein 4B",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "FLUX.2 [klein] 4B is the fastest and most cost-effective model in the FLUX.2 family, optimized for high-throughput use cases while maintaining excellent image quality. Pricing is based on the output...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 4,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 4)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "Per image: $0.014 base, $0.001 base",
+   "price": {
+    "kind": "by_tags",
+    "usd": [
+     [
+      [],
+      0.014
+     ],
+     [
+      [],
+      0.001
+     ]
+    ]
+   },
+   "routed_by": "AkashML"
+  },
+  {
+   "endpoint_id": "bytedance-seed/seedream-4.5",
+   "title": "Seedream 4.5",
+   "lab": "ByteDance Seed",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Seedream 4.5 is the latest in-house image generation model developed by ByteDance. Compared with Seedream 4.0, it delivers comprehensive improvements, especially in editing consistency, including better preservation of subject details,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:2",
+      "2:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "$0.04 per image",
+   "price": {
+    "kind": "image",
+    "usd": 0.04
+   },
+   "routed_by": "Seed"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux.2-max",
+   "title": "FLUX.2 Max",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "FLUX.2 [max] is the new top-tier image model from Black Forest Labs, pushing image quality, prompt understanding, and editing consistency to the highest level yet. Pricing is as follows, [per...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 8,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 8)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "$0.07 per megapixel",
+   "price": {
+    "kind": "mp",
+    "usd": 0.07,
+    "mult": {}
+   },
+   "routed_by": "Black Forest Labs"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux.2-flex",
+   "title": "FLUX.2 Flex",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "FLUX.2 [flex] excels at rendering complex text, typography, and fine details, and supports multi-reference editing in the same unified architecture. Pricing is as follows, [per the docs](https://bfl.ai/pricing?category=flux.2): We charge $0.06...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 8,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 8)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "$0.06 per megapixel",
+   "price": {
+    "kind": "mp",
+    "usd": 0.06,
+    "mult": {}
+   },
+   "routed_by": "Black Forest Labs"
+  },
+  {
+   "endpoint_id": "black-forest-labs/flux.2-pro",
+   "title": "FLUX.2 Pro",
+   "lab": "Black Forest Labs",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "A high-end image generation and editing model focused on frontier-level visual quality and reliability. It delivers strong prompt adherence, stable lighting, sharp textures, and consistent character/style reproduction across multi-reference inputs....",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 8,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 8)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "4:3",
+      "3:4",
+      "4:5",
+      "3:2",
+      "2:3",
+      "16:9",
+      "9:16",
+      "21:9",
+      "auto"
+     ]
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "jpeg"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer"
+    }
+   ],
+   "pricing": "$0.03 per megapixel",
+   "price": {
+    "kind": "mp",
+    "usd": 0.03,
+    "mult": {}
+   },
+   "routed_by": "Black Forest Labs"
+  },
+  {
+   "endpoint_id": "google/gemini-3-pro-image-preview",
+   "title": "Nano Banana Pro (Gemini 3 Pro Image Preview)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Nano Banana Pro is Google’s most advanced image-generation and editing model, built on Gemini 3 Pro. It extends the original Nano Banana with significantly improved multimodal reasoning, real-world grounding, and...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 14,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 14)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$60.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google AI Studio"
+  },
+  {
+   "endpoint_id": "google/gemini-2.5-flash-image",
+   "title": "Nano Banana (Gemini 2.5 Flash Image)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "Gemini 2.5 Flash Image, a.k.a. \"Nano Banana,\" is now generally available. It is a state of the art image generation model with contextual understanding. It is capable of image generation,...",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "wire": "input_references",
+     "description": "Reference pictures (0 to 3)"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 1,
+     "wire": "n"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    }
+   ],
+   "pricing": "$30.00 per million output image tokens (billed by tokens; no estimate)",
+   "routed_by": "Google Vertex"
+  }
+ ]
+}

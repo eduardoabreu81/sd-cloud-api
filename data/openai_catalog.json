@@ -1,0 +1,549 @@
+{
+ "version": 1,
+ "provider": "openai",
+ "built_at": "2026-12-20T00:00:00Z",
+ "source": "Written by hand from https://developers.openai.com/api/docs/guides/image-generation",
+ "model_count": 5,
+ "models": [
+  {
+   "endpoint_id": "gpt-image-2.6-sunburst",
+   "title": "GPT Image 2.6 Sunburst",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "deprecated": false,
+   "description": "",
+   "pricing": "Billed by tokens: $30 per million output image tokens, $8 per million input image tokens (OpenAI's pricing page, 2026-12-20). OpenAI publishes no per-image price.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_size",
+     "type": "object",
+     "has_custom_size": true,
+     "wire": "size",
+     "wire_format": "x",
+     "snap": "openai"
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 16,
+     "wire": "images",
+     "description": "Pictures to edit or use as reference, up to 16"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image",
+     "wire": "mask",
+     "description": "Where to edit the first picture"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "default": 1,
+     "wire": "n"
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ],
+     "default": "auto",
+     "description": "Transparent needs PNG or WebP"
+    },
+    {
+     "name": "complexity",
+     "type": "enum",
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "description": "Omitted means high"
+    },
+    {
+     "name": "moderation",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "webp",
+      "jpeg"
+     ],
+     "default": "png"
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100,
+     "default": 100
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gpt-image-2.6-flare",
+   "title": "GPT Image 2.6 Flare",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "deprecated": false,
+   "description": "",
+   "pricing": "Billed by tokens: $30 per million output image tokens, $8 per million input image tokens (OpenAI's pricing page, 2026-12-20). OpenAI publishes no per-image price.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_size",
+     "type": "object",
+     "has_custom_size": true,
+     "wire": "size",
+     "wire_format": "x",
+     "snap": "openai"
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 16,
+     "wire": "images",
+     "description": "Pictures to edit or use as reference, up to 16"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image",
+     "wire": "mask",
+     "description": "Where to edit the first picture"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "default": 1,
+     "wire": "n"
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ],
+     "default": "auto",
+     "description": "Transparent needs PNG or WebP"
+    },
+    {
+     "name": "complexity",
+     "type": "enum",
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "description": "Omitted means high"
+    },
+    {
+     "name": "moderation",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "webp",
+      "jpeg"
+     ],
+     "default": "png"
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100,
+     "default": 100
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gpt-image-2.5-sunburst",
+   "title": "GPT Image 2.5 Sunburst",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": false,
+   "description": "",
+   "pricing": "Billed by tokens: $30 per million output image tokens, $8 per million input image tokens (OpenAI's pricing page, 2026-12-20). OpenAI publishes no per-image price.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_size",
+     "type": "object",
+     "has_custom_size": true,
+     "wire": "size",
+     "wire_format": "x",
+     "snap": "openai"
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 16,
+     "wire": "images",
+     "description": "Pictures to edit or use as reference, up to 16"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image",
+     "wire": "mask",
+     "description": "Where to edit the first picture"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "default": 1,
+     "wire": "n"
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ],
+     "default": "auto",
+     "description": "Transparent needs PNG or WebP"
+    },
+    {
+     "name": "moderation",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "webp",
+      "jpeg"
+     ],
+     "default": "png"
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100,
+     "default": 100
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gpt-image-2.5-flare",
+   "title": "GPT Image 2.5 Flare",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": false,
+   "description": "",
+   "pricing": "Billed by tokens: $30 per million output image tokens, $8 per million input image tokens (OpenAI's pricing page, 2026-12-20). OpenAI publishes no per-image price.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_size",
+     "type": "object",
+     "has_custom_size": true,
+     "wire": "size",
+     "wire_format": "x",
+     "snap": "openai"
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 16,
+     "wire": "images",
+     "description": "Pictures to edit or use as reference, up to 16"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image",
+     "wire": "mask",
+     "description": "Where to edit the first picture"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "default": 1,
+     "wire": "n"
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ],
+     "default": "auto",
+     "description": "Transparent needs PNG or WebP"
+    },
+    {
+     "name": "moderation",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "webp",
+      "jpeg"
+     ],
+     "default": "png"
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100,
+     "default": 100
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gpt-image-2",
+   "title": "GPT Image 2 (deprecated)",
+   "lab": "OpenAI",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": true,
+   "description": "OpenAI shuts it down on 10 February 2027",
+   "pricing": "Billed by tokens: $30 per million output image tokens, $8 per million input image tokens (OpenAI's pricing page, 2026-12-20). OpenAI publishes no per-image price.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_size",
+     "type": "enum",
+     "enum": [
+      "1024x1024",
+      "1536x1024",
+      "1024x1536"
+     ],
+     "wire": "size"
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 16,
+     "wire": "images",
+     "description": "Pictures to edit or use as reference, up to 16"
+    },
+    {
+     "name": "mask_url",
+     "type": "string",
+     "media_kind": "image",
+     "wire": "mask",
+     "description": "Where to edit the first picture"
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 10,
+     "default": 1,
+     "wire": "n"
+    },
+    {
+     "name": "quality",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low",
+      "medium",
+      "high"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "background",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "transparent",
+      "opaque"
+     ],
+     "default": "auto",
+     "description": "Transparent needs PNG or WebP"
+    },
+    {
+     "name": "moderation",
+     "type": "enum",
+     "enum": [
+      "auto",
+      "low"
+     ],
+     "default": "auto"
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "png",
+      "webp",
+      "jpeg"
+     ],
+     "default": "png"
+    },
+    {
+     "name": "output_compression",
+     "type": "integer",
+     "min": 0,
+     "max": 100,
+     "default": 100
+    }
+   ]
+  }
+ ]
+}

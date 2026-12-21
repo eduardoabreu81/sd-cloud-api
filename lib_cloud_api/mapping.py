@@ -143,6 +143,30 @@ def nearest_preset(choices, ratio: float) -> str | None:
     return best
 
 
+def _size_choice(choice) -> tuple[int, int] | None:
+    parts = str(choice).lower().replace("*", "x").split("x")
+    if len(parts) != 2:
+        return None
+    try:
+        return int(parts[0]), int(parts[1])
+    except ValueError:
+        return None
+
+
+def nearest_size(choices, width: int, height: int) -> str | None:
+    """The 'WxH' (or 'W*H') choice closest in shape, then in area, to width x height."""
+    best, best_d = None, (math.inf, math.inf)
+    for choice in choices:
+        size = _size_choice(choice)
+        if not size or min(size) <= 0:
+            continue
+        d = (round(abs(math.log(size[0] / size[1]) - math.log(width / height)), 3),
+             abs(math.log(size[0] * size[1]) - math.log(width * height)))
+        if d < best_d:
+            best, best_d = choice, d
+    return best
+
+
 def resolution_choice(choices, long_side: int) -> str | None:
     """The smallest resolution label that covers the long side, else the largest one."""
     priced = sorted((px, c) for c in choices if (px := resolution_px(c)))
@@ -177,7 +201,7 @@ def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
         if inp.get("has_custom_size") or not choices:
             args["image_size"] = {"width": f.width, "height": f.height}
             size.append(f"image_size {f.width}×{f.height} (exact)")
-        elif (preset := nearest_preset(choices, f.width / f.height)):
+        elif (preset := nearest_preset(choices, f.width / f.height) or nearest_size(choices, f.width, f.height)):
             args["image_size"] = preset
             size.append(f"image_size {preset}")
     if "aspect_ratio" in by and by["aspect_ratio"].get("enum"):
@@ -285,6 +309,8 @@ def usable_in(model: dict, tab: str) -> bool:
     """
     category = model.get("category")
     probe = ForgeInputs(tab=tab, init_images=1, extra_images=1, has_mask=True)
+    if "tabs" in model:  # catalogs that say where each model works (one model that both makes and edits)
+        return tab in model["tabs"] and not map_native(model, probe).missing
     if tab == "txt2img":
         return category == "text-to-image" and not map_native(model, probe).missing
     if category == "image-to-image":

@@ -25,3 +25,6 @@ node_modules/
 # Local agent notes and docs
 AGENTS*.md
 docs/
+
+# Model lists downloaded with the person's own key
+cache/

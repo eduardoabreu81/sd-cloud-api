@@ -1,0 +1,419 @@
+{
+ "version": 1,
+ "provider": "google",
+ "built_at": "2026-12-20T00:00:00Z",
+ "source": "Written by hand from https://ai.google.dev/gemini-api/docs/image-generation",
+ "model_count": 6,
+ "models": [
+  {
+   "endpoint_id": "gemini-nano-banana-3",
+   "title": "Nano Banana 3",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "deprecated": false,
+   "description": "Newest Gemini image model",
+   "pricing": "$0.0336 at 1K, $0.0504 at 2K, $0.113 at 4K, $0.3402 at 8K (Google's pricing page, 2026-12-20)",
+   "price": {
+    "kind": "image_by_res",
+    "usd": {
+     "1K": 0.0336,
+     "2K": 0.0504,
+     "4K": 0.113,
+     "8K": 0.3402
+    }
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 14,
+     "description": "Reference pictures, up to 14"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "4:1",
+      "1:8",
+      "8:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K",
+      "8K"
+     ],
+     "default": "1K"
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "description": "Same seed and prompt give similar pictures"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gemini-nano-banana-2.1",
+   "title": "Nano Banana 2.1",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": false,
+   "description": "",
+   "pricing": "$0.0336 at 1K, $0.0504 at 2K, $0.113 at 4K (Google's pricing page, 2026-12-20)",
+   "price": {
+    "kind": "image_by_res",
+    "usd": {
+     "1K": 0.0336,
+     "2K": 0.0504,
+     "4K": 0.113
+    }
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 14,
+     "description": "Reference pictures, up to 14"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "4:1",
+      "1:8",
+      "8:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ],
+     "default": "1K"
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "description": "Same seed and prompt give similar pictures"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gemini-3.1-flash-image",
+   "title": "Nano Banana 2",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": true,
+   "deprecated": false,
+   "description": "",
+   "pricing": "$0.045 at 0.5K, $0.067 at 1K, $0.101 at 2K, $0.151 at 4K (Google's pricing page, 2026-12-20)",
+   "price": {
+    "kind": "image_by_res",
+    "usd": {
+     "0.5K": 0.045,
+     "1K": 0.067,
+     "2K": 0.101,
+     "4K": 0.151
+    }
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 14,
+     "description": "Reference pictures, up to 14"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "4:1",
+      "1:8",
+      "8:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "512",
+      "1K",
+      "2K",
+      "4K"
+     ],
+     "default": "1K"
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "description": "Same seed and prompt give similar pictures"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gemini-3.1-flash-lite-image",
+   "title": "Nano Banana 2 Lite",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": false,
+   "description": "",
+   "pricing": "$0.0336 per image (Google's pricing page, 2026-12-20)",
+   "price": {
+    "kind": "image",
+    "usd": 0.0336
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 14,
+     "description": "Reference pictures, up to 14"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "4:1",
+      "1:8",
+      "8:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "description": "Same seed and prompt give similar pictures"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gemini-3-pro-image",
+   "title": "Nano Banana Pro",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": false,
+   "description": "",
+   "pricing": "$0.134 at 1K, $0.134 at 2K, $0.24 at 4K (Google's pricing page, 2026-12-20)",
+   "price": {
+    "kind": "image_by_res",
+    "usd": {
+     "1K": 0.134,
+     "2K": 0.134,
+     "4K": 0.24
+    }
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 14,
+     "description": "Reference pictures, up to 14"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "1:4",
+      "4:1",
+      "1:8",
+      "8:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "resolution",
+     "type": "enum",
+     "enum": [
+      "1K",
+      "2K",
+      "4K"
+     ],
+     "default": "1K"
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "description": "Same seed and prompt give similar pictures"
+    }
+   ]
+  },
+  {
+   "endpoint_id": "gemini-2.5-flash-image",
+   "title": "Nano Banana (legacy)",
+   "lab": "Google",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "featured": false,
+   "deprecated": true,
+   "description": "Google shuts it down on 15 March 2027; Nano Banana 2 Lite replaces it",
+   "pricing": "$0.039 per image (Google's pricing page, 2026-12-20)",
+   "price": {
+    "kind": "image",
+    "usd": 0.039
+   },
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "multiline": true
+    },
+    {
+     "name": "image_urls",
+     "type": "array",
+     "media_kind": "image",
+     "is_list": true,
+     "max": 14,
+     "description": "Reference pictures, up to 14"
+    },
+    {
+     "name": "aspect_ratio",
+     "type": "enum",
+     "enum": [
+      "1:1",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:3",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "description": "Same seed and prompt give similar pictures"
+    }
+   ]
+  }
+ ]
+}

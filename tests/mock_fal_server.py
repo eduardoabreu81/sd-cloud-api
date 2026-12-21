@@ -84,9 +84,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         model = self.path.strip("/")
+        # read the body before any answer: closing with unread bytes resets the connection on Windows
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if not self.headers.get("Authorization", "").startswith("Key "):
             return self._json(401, {"detail": "Missing key"})
-        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         rid = uuid.uuid4().hex[:12]
         owner_app = "/".join(model.split("/")[:2])
         with LOCK:

@@ -12,9 +12,9 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from . import infotext, media
+from . import infotext, media, providers
 from .catalog import load_catalog
-from .fal import CloudError, FalClient, output_images
+from .errors import CloudError
 from .layout import apply_layout
 from .mapping import ForgeInputs, inputs_by_name, map_native, parse_json_override, plan_slots, slot_args
 
@@ -22,7 +22,6 @@ PRESET_ARCH = "api"
 PRESET_NAME = "API"
 TITLE = "Cloud API"
 SECTION = ("cloud_api", "Cloud API")
-PROVIDER = "fal"
 STITCH_TITLE = "ImageStitch Integrated"
 FAVORITES_KEY = "cloud_api_favorites"
 
@@ -34,6 +33,7 @@ def log(message: str) -> None:
 @dataclass
 class Job:
     endpoint: str
+    provider: str = providers.DEFAULT
     options: dict = field(default_factory=dict)     # field -> value from the plain slots
     pictures: dict = field(default_factory=dict)    # field -> PIL picture from the picture slots
     json_text: str = ""
@@ -46,10 +46,13 @@ def on_ui_settings() -> None:
     import gradio as gr
     from modules import shared
 
-    options = {
-        "cloud_api_fal_key": shared.OptionInfo(
-            "", "fal API key (or set the FAL_KEY environment variable). Saved in config.json as plain text",
-            gr.Textbox, {"type": "password"}, section=SECTION),
+    options = {}
+    for provider in providers.PROVIDERS.values():
+        env = " or ".join(provider.env)
+        options[provider.key_setting] = shared.OptionInfo(
+            "", f"{provider.label} API key (or set {env}). Saved in config.json as plain text", gr.Textbox,
+            {"type": "password"}, section=SECTION)
+    options.update({
         "cloud_api_confirm_above": shared.OptionInfo(
             0.25, "Ask before a Generate estimated above this many US dollars", gr.Number,
             {"precision": 2, "minimum": 0}, section=SECTION),
@@ -57,7 +60,7 @@ def on_ui_settings() -> None:
             "png", "Picture format to ask for", gr.Radio, {"choices": ["model default", "png", "jpeg", "webp"]},
             section=SECTION),
         "cloud_api_safety_checker": shared.OptionInfo(
-            "model default", "fal's safety checker (models that let you turn it off)", gr.Radio,
+            "model default", "Safety checker (models that let you turn it off)", gr.Radio,
             {"choices": ["model default", "on", "off"]}, section=SECTION),
         "cloud_api_timeout": shared.OptionInfo(
             900, "Give up on a request after (seconds)", gr.Slider, {"minimum": 60, "maximum": 3600, "step": 30},
@@ -65,7 +68,7 @@ def on_ui_settings() -> None:
         "cloud_api_process_scripts": shared.OptionInfo(
             "Dynamic Prompts, Wildcards", "Scripts that still prepare the prompt before a cloud generation "
             "(comma-separated words from their titles)", section=SECTION),
-    }
+    })
     for key, info in options.items():
         shared.opts.add_option(key, info)
 
@@ -77,22 +80,25 @@ def opt(key: str, default):
     return default if value is None else value
 
 
-def fal_key() -> str:
-    return (opt("cloud_api_fal_key", "") or os.environ.get("FAL_KEY", "")).strip()
+def provider_key(provider_id: str) -> str:
+    provider = providers.get(provider_id)
+    value = opt(provider.key_setting, "") or next((os.environ[e] for e in provider.env if os.environ.get(e)), "")
+    return str(value).strip()
 
 
 def favorites() -> list:
+    """Favorite model keys ("provider:endpoint"); bare endpoints saved before there were providers are fal's."""
     from modules import shared
 
     value = shared.opts.data.get(FAVORITES_KEY, [])
-    return list(value) if isinstance(value, list) else []
+    return [providers.model_key(*providers.split_key(f)) for f in value] if isinstance(value, list) else []
 
 
-def toggle_favorite(endpoint: str) -> list:
+def toggle_favorite(key: str) -> list:
     from modules import shared
 
     favs = favorites()
-    favs = [f for f in favs if f != endpoint] if endpoint in favs else [*favs, endpoint]
+    favs = [f for f in favs if f != key] if key in favs else [*favs, key]
     shared.opts.data[FAVORITES_KEY] = favs
     shared.opts.save(shared.config_filename)
     return favs
@@ -260,14 +266,14 @@ def _groups(prompts, negatives, seeds):
     return out
 
 
-def _status(title: str):
+def _status(title: str, label: str):
     from modules.shared import state
 
-    def report(status, position):
-        if status == "IN_QUEUE":
-            state.textinfo = f"{title}: waiting in fal's queue" + (f" (position {position})" if position else "")
-        elif status == "IN_PROGRESS":
-            state.textinfo = f"{title}: generating at fal"
+    def report(phase, position):
+        if phase == "queued":
+            state.textinfo = f"{title}: waiting in {label}'s queue" + (f" (position {position})" if position else "")
+        elif phase == "running":
+            state.textinfo = f"{title}: generating at {label}"
         else:
             state.textinfo = f"{title}: downloading"
     return report
@@ -277,10 +283,12 @@ def run(p, job: Job):
     from modules import images, processing, scripts
     from modules.shared import opts, state
 
-    catalog = load_catalog()
+    provider = providers.get(job.provider)
+    catalog = load_catalog(provider.id)
     model = catalog.get(job.endpoint)
     if model is None:
-        raise CloudError(f"Cloud API: {job.endpoint} is not in the catalog of this version. Pick another model.")
+        raise CloudError(f"Cloud API: {job.endpoint} is not in the {provider.label} model list. Pick another model, "
+                         "or press 🔄 to download the list again.")
     title = model.get("title", job.endpoint)
     tab = "img2img" if hasattr(p, "init_images") else "txt2img"
     plan = plan_slots(model, tab)
@@ -312,7 +320,7 @@ def run(p, job: Job):
     p.all_subseeds = [int(subseed) + i for i in range(len(p.all_prompts))]
     _run_prompt_scripts(p)
 
-    client = FalClient(fal_key(), timeout=float(opt("cloud_api_timeout", 900)))
+    client = provider.client(provider_key(provider.id), float(opt("cloud_api_timeout", 900)))
     settings = _settings_args(model)
     state.job_count = p.n_iter
     out, texts, seeds, prompts, negatives = [], [], [], [], []
@@ -356,14 +364,13 @@ def run(p, job: Job):
                 if "num_images" in request:
                     request["num_images"] = min(mapping.per_call, count - call * mapping.per_call)
                 state.textinfo = f"{title}: sending the request"
-                result = client.run(model["endpoint_id"], request, on_status=_status(title),
+                result = client.run(model, request, on_status=_status(title, provider.label),
                                     should_stop=lambda: bool(state.interrupted))
-                pics = output_images(result)
-                if not pics:
-                    raise CloudError(f"{title} answered without a picture.")
-                returned_seed = result.get("seed", request.get("seed"))
-                for pic in pics:
-                    made.append((media.from_bytes(client.download(pic["url"])), prompt, negative,
+                if result.note:
+                    log(f"{title}: {result.note}")
+                returned_seed = result.seed if result.seed is not None else request.get("seed")
+                for data in result.images:
+                    made.append((media.from_bytes(data), prompt, negative,
                                  returned_seed if returned_seed is not None else group_seed, request))
 
         for index, (img, prompt, negative, pic_seed, request) in enumerate(made):
@@ -372,7 +379,7 @@ def run(p, job: Job):
                 p.scripts.postprocess_image(p, pp)
             img = pp.image
             text = infotext.build(prompt=prompt, negative_prompt=negative, width=img.width, height=img.height,
-                                  seed=pic_seed, provider=PROVIDER, endpoint=model["endpoint_id"], title=title,
+                                  seed=pic_seed, provider=provider.id, endpoint=model["endpoint_id"], title=title,
                                   options={**options, **extra}, request=request)
             if opts.samples_save and not p.do_not_save_samples:
                 images.save_image(img, p.outpath_samples, "", pic_seed, prompt, opts.samples_format, info=text, p=p)
@@ -430,8 +437,9 @@ def add_routes(app) -> None:
 
     @app.post("/sd-cloud-api/v1/estimate")
     def estimate(payload: dict = Body(...)):  # noqa: B008  (FastAPI's way of declaring a JSON body)
-        catalog = load_catalog()
-        model = catalog.get(str(payload.get("endpoint", "")))
+        provider_id, endpoint = providers.split_key(str(payload.get("model") or payload.get("endpoint") or ""))
+        catalog = load_catalog(provider_id)
+        model = catalog.get(endpoint)
         if model is None:
             return {"usd": None, "confirm": False, "message": "", "images": 0}
         tab = "img2img" if payload.get("tab") == "img2img" else "txt2img"
@@ -441,4 +449,5 @@ def add_routes(app) -> None:
         return run_estimate(model, catalog.price(model["endpoint_id"]), tab=tab,
                             width=int(payload.get("width") or 1024), height=int(payload.get("height") or 1024),
                             batch_size=int(payload.get("batch_size") or 1), batch_count=int(payload.get("batch_count") or 1),
-                            options=options, limit=float(opt("cloud_api_confirm_above", 0.25)))
+                            options=options, limit=float(opt("cloud_api_confirm_above", 0.25)),
+                            price_note=providers.get(provider_id).price_note)
