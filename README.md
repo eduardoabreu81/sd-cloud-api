@@ -17,6 +17,10 @@ Generate images and videos with hosted models - GPT Image, Nano Banana, FLUX, Se
 
 Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google AI Studio** and **OpenAI**.
 
+<p align="center">
+  <img src=".github/images/ui_accordion.png" width="760" alt="The Cloud API accordion in txt2img with GPT Image 2.6 Flare picked: provider, Image / Video switch, model, price, the Forge controls it uses and ignores, and its model options"/>
+</p>
+
 > [!Important]
 > You need an API key, and credit, from the provider you want to use. Every generation is billed by that provider to your account. The extension shows an estimate and asks before a run above your limit, but the provider's own price page is what counts.
 
@@ -26,6 +30,7 @@ Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google A
 
 - [What's New](#-whats-new)
 - [Features](#-features)
+- [Examples](#%EF%B8%8F-examples)
 - [Providers](#-providers)
 - [Installation](#-installation)
 - [How to Use](#%EF%B8%8F-how-to-use)
@@ -93,6 +98,10 @@ Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google A
 - The clip is saved to your videos folder with its parameters in the file, and plays in the WebUI's player. The first frame goes to the gallery, so PNG Info and "Send to" work with it
 - On reForge, the Cloud API also shows in the **Video** tab, with video models only
 
+<p align="center">
+  <img src=".github/images/ui_video.png" width="640" alt="The accordion with Output set to Video: Wan 2.2 on WaveSpeed, priced per second, with Duration as a model option"/>
+</p>
+
 ### 🧾 Results Like a Local Generation
 
 - Pictures are saved where Forge saves yours, in your format, with the grid when you ask for one
@@ -106,6 +115,27 @@ Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google A
 - Each provider has its own key box in **Settings → Cloud API**
 - Keys are moved to the system keychain (Windows Credential Manager, macOS Keychain, Secret Service on Linux) and the box is emptied. They never stay in `config.json` where a keychain exists
 - Environment variables work too (`FAL_KEY`, `OPENAI_API_KEY`...)
+
+---
+
+## 🖼️ Examples
+
+Edits made in img2img, each with a different provider. The pictures on the left were made in txt2img with the extension too.
+
+<p align="center">
+  <img src=".github/images/edit_raincoat.jpg" width="820" alt="A woman at a rainy bus stop holding a cardboard sign, before and after her yellow raincoat is turned red"/><br/>
+  <sub><i>"Change her yellow raincoat to a bright red raincoat. Keep everything else exactly the same."</i></sub>
+</p>
+
+<p align="center">
+  <img src=".github/images/edit_party_hats.jpg" width="820" alt="Four friends playing a board game at a kitchen table, before and after striped party hats are added"/><br/>
+  <sub><i>"Put colorful striped paper party hats on all four people. Keep everything else exactly the same."</i></sub>
+</p>
+
+<p align="center">
+  <img src=".github/images/edit_balloon.jpg" width="820" alt="Two hikers on a ridge above a sea of clouds at sunrise, before and after a striped hot air balloon is added"/><br/>
+  <sub><i>"Add a large hot air balloon with red and white stripes floating above the sea of clouds. Keep everything else exactly the same."</i></sub>
+</p>
 
 ---
 
@@ -152,6 +182,10 @@ To go back to local generation, pick your usual UI preset (or untick the box on 
 ## ⚙️ Settings
 
 **Settings → Cloud API**:
+
+<p align="center">
+  <img src=".github/images/ui_settings.png" width="640" alt="Settings → Cloud API: one key box per provider, marked stored when the key is in the system keychain, the cost limit, picture format, safety checker, timeout and prompt scripts"/>
+</p>
 
 | Setting | Default | What it does |
 |---|---|---|
