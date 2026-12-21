@@ -215,6 +215,14 @@ def current_preset_is_api() -> bool:
     return is_api_preset(getattr(shared.opts, "forge_preset", None))
 
 
+def preset_is_api_for(p) -> bool:
+    """Whether this generation runs with the API preset. An HTTP API call can ask for it with override_settings
+    {"forge_preset": "API"}: Forge applies override_settings only after the scripts' before_process, so it is read
+    here (and any other preset in it turns the cloud off for that call)."""
+    wanted = (getattr(p, "override_settings", None) or {}).get("forge_preset")
+    return is_api_preset(wanted) if wanted else current_preset_is_api()
+
+
 # ---- the generation hook ----
 
 def install_hooks() -> None:
@@ -368,7 +376,7 @@ def run(p, job: Job):
     for slot in plan.slots:
         if slot.kind == "picture" and slot.required and slot.name not in job.pictures:
             raise CloudError(f"{title} needs a picture in “{slot.label}” (Cloud API → Model options).")
-    pictures = {name: ([media.to_data_uri(img)] if _slot(plan, name).is_list else media.to_data_uri(img))
+    pictures = {name: ([_picture_uri(img)] if _slot(plan, name).is_list else _picture_uri(img))
                 for name, img in job.pictures.items()}
 
     init = mask = None
@@ -427,7 +435,7 @@ def run(p, job: Job):
             args.update(extra)
             for call in range(mapping.calls):
                 request = dict(args)
-                if "seed" in request:
+                if "seed" in request and "seed" not in extra:  # a seed in Advanced JSON wins, as any key there
                     request["seed"] = fit_seed(model, int(group_seed) + call * mapping.per_call)
                 if "num_images" in request:
                     request["num_images"] = min(mapping.per_call, count - call * mapping.per_call)
@@ -515,6 +523,19 @@ def _show_videos(p, res, saved: list) -> None:
 
 def _slot(plan, name):
     return next(s for s in plan.slots if s.name == name)
+
+
+def _picture_uri(picture) -> str:
+    """A picture box's value as the request takes it: a PIL picture from the page, or, through the HTTP API, a URL,
+    a data URI or bare base64 (as Forge's own API takes init_images)."""
+    if not isinstance(picture, str):
+        return media.to_data_uri(picture)
+    text = picture.strip()
+    if text.startswith(("data:", "http://", "https://")):
+        return text
+    import base64
+
+    return media.to_data_uri(media.from_bytes(base64.b64decode(text)))
 
 
 def _postprocess_args(scripts_module, image, index):

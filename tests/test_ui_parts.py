@@ -52,6 +52,16 @@ def test_collect_maps_values_back_to_fields():
         collect(plan, [None])
 
 
+def test_collect_drops_dropdown_values_the_model_does_not_offer():
+    """An HTTP API call that sends only the first three arguments gets, in the slots, the values of the model that
+    was on screen when the interface was built (here a video model's duration)."""
+    plan = plan_slots(NANO, "txt2img")
+    values = [None] * pool_size()
+    values[0] = "5"
+    plain, _ = collect(plan, values)
+    assert "thinking_level" not in plain
+
+
 def test_run_estimate_multiplies_batch_count_and_asks_over_the_limit():
     r = run_estimate(NANO, NANO_PRICE, tab="txt2img", width=1344, height=768, batch_size=2, batch_count=2, limit=0.25)
     assert r["images"] == 4 and r["usd"] == pytest.approx(0.12 * 4) and r["confirm"]

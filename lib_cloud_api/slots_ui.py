@@ -101,8 +101,11 @@ def collect(plan: SlotPlan, values: list) -> tuple[dict, dict]:
             if j < len(assigned[kind]):
                 slot = assigned[kind][j]
                 if kind == "picture":
-                    if values[i] is not None:
+                    if values[i] is not None and values[i] != "":
                         pictures[slot.name] = values[i]
+                elif kind == "dropdown" and slot.choices and values[i] not in slot.choices:
+                    pass  # not one of this model's choices: an HTTP API call that left the slot out gets the value
+                    # of whatever model was on screen when the interface was built
                 elif values[i] is not None and values[i] != DEFAULT_CHOICE:
                     plain[slot.name] = values[i]
             i += 1

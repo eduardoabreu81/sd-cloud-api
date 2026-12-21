@@ -360,7 +360,7 @@ class CloudApiScript(scripts.Script):
         return [enable, model, json_box, *slots]
 
     def before_process(self, p, enable, key, json_text, *slot_values):
-        active = forge.current_preset_is_api() if forge.has_preset_registry() else bool(enable)
+        active = forge.preset_is_api_for(p) if forge.has_preset_registry() else bool(enable)
         if not active or not key:
             return
         provider, model = _lookup(key)
