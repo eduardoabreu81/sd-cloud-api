@@ -122,6 +122,15 @@ Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google
 - Paid with **blue Buzz** by default: safe-for-work pictures only, as on Civitai itself. Yellow Buzz, for mature pictures, is a setting
 - The cost check asks Civitai for the exact price in Buzz before a run. 🔄 shows your Buzz balance
 
+<p align="center">
+  <img src=".github/images/ui_civitai.png" width="640" alt="The Cloud API accordion with Civitai: a pasted model link, its Version dropdown, a LoRA added from the LoRA search, and the blue Buzz note"/>
+</p>
+
+<p align="center">
+  <img src=".github/images/civitai_results.jpg" width="760" alt="Two pictures made on Civitai with the checkpoint selected in Forge: a girl reading in a cafe (Sam ANIMA Realistic with a LoRA tag) and a red-haired girl with a clear umbrella on a rainy neon street (Illustrij)"/><br/>
+  <sub><i>Both with the checkpoint selected in Forge, paid with blue Buzz. Left: "1girl, reading a book in a cozy cafe, warm window light" with a &lt;lora:…&gt; tag, 8 steps, CFG 1. Right: "1girl, red hair, walking in a rainy city street at night, transparent umbrella, neon lights, reflections", 20 steps, CFG 6.</i></sub>
+</p>
+
 ### 🔐 Keys
 
 - Each provider has its own key box in **Settings → Cloud API**

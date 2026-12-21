@@ -107,13 +107,29 @@ body.cxa-ignore-denoise-img2img #img2img_denoising_strength {
     font-size: 0.85em;
 }
 
-/* each Civitai row: search box, 🔍 and dropdown share one baseline, the button at the height of the fields */
+/* each Civitai row: labels on one line at the top, the search box, 🔍 and the dropdown on one line at the bottom */
 .cxa-accordion .cxa-civitai-row {
-    align-items: flex-end;
+    align-items: stretch;
     gap: 8px;
+}
+
+.cxa-accordion .cxa-civitai-row + .cxa-civitai-row {
+    margin-top: 6px;
+}
+
+.cxa-accordion .cxa-civitai-row .block,
+.cxa-accordion .cxa-civitai-row .block > .container,
+.cxa-accordion .cxa-civitai-row .block > label {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.cxa-accordion .cxa-civitai-row .block > .container > :last-child,
+.cxa-accordion .cxa-civitai-row .block > label > :last-child {
+    margin-top: auto;
 }
 
 .cxa-accordion .cxa-civitai-row > button {
     align-self: flex-end;
-    margin-bottom: 2px;
 }

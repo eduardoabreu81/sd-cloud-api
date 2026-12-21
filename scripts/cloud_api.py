@@ -423,10 +423,6 @@ class CloudApiScript(scripts.Script):
 
         chained = (_forge_controls.get(f"{mtab}_steps") is not None and _forge_controls.get(f"{mtab}_cfg_scale")
                    is not None and not video_tab)
-        if not chained:   # otherwise wired below, followed by the family's steps and CFG
-            for trigger in (ckpt_go.click, ckpt_search.submit):
-                trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
-                        show_progress="minimal")
 
         def on_versions(key):
             """The Version dropdown: every version of the model on screen that Civitai can generate with."""
@@ -443,6 +439,13 @@ class CloudApiScript(scripts.Script):
             return gr.update(choices=choices, value=key if key in [c[1] for c in choices] else None)
 
         model.change(on_versions, inputs=[model], outputs=[version], show_progress=False)
+        # also when the dropdown is opened: a Civitai model already on screen when the page loaded has no list yet
+        version.focus(on_versions, inputs=[model], outputs=[version], show_progress=False)
+        if not chained:   # otherwise wired below, followed by the family's steps and CFG
+            for trigger in (ckpt_go.click, ckpt_search.submit):
+                trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
+                        show_progress="minimal").then(on_versions, inputs=[model], outputs=[version],
+                                                      show_progress=False)
 
         def on_version(chosen, current, enable_value):
             if not chosen or chosen == current:
@@ -503,8 +506,9 @@ class CloudApiScript(scripts.Script):
         if steps_slider is not None and cfg_slider is not None and not video_tab:
             from lib_cloud_api.providers import civitai as civitai_provider
 
-            family_on_screen = {"tab": ((m0 or {}).get("civitai") or {}).get("ecosystem") if provider0 == "civitai"
-                                else None}
+            # unknown at first: the API preset may have set CFG 1 since the page loaded, so the first model picked
+            # by hand always brings its family's values
+            family_on_screen = {"tab": None}
 
             def on_family(key):
                 p, m = _lookup(key)
@@ -522,7 +526,8 @@ class CloudApiScript(scripts.Script):
             model.input(**family_outputs)
             for trigger in (ckpt_go.click, ckpt_search.submit):
                 trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
-                        show_progress="minimal").then(**family_outputs)
+                        show_progress="minimal").then(**family_outputs).then(
+                    on_versions, inputs=[model], outputs=[version], show_progress=False)
             version.input(on_version, inputs=[version, model, enable], outputs=[model, *model_outputs],
                           show_progress=False).then(**family_outputs)
             provider.input(lambda _p: None, inputs=[provider], outputs=[], queue=False).then(
