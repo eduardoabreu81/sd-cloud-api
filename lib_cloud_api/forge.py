@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from . import infotext, media, providers
+from . import infotext, keychain, media, providers
 from .catalog import load_catalog
 from .errors import CloudError
 from .layout import apply_layout
@@ -46,12 +46,12 @@ def on_ui_settings() -> None:
     import gradio as gr
     from modules import shared
 
+    move_keys_to_keychain()  # first, so the labels below can say which keys are stored
     options = {}
     for provider in providers.PROVIDERS.values():
-        env = " or ".join(provider.env)
         options[provider.key_setting] = shared.OptionInfo(
-            "", f"{provider.label} API key (or set {env}). Saved in config.json as plain text", gr.Textbox,
-            {"type": "password"}, section=SECTION)
+            "", key_label(provider), gr.Textbox, {"type": "password"},
+            onchange=lambda p=provider: store_key(p), section=SECTION)
     options.update({
         "cloud_api_confirm_above": shared.OptionInfo(
             0.25, "Ask before a Generate estimated above this many US dollars", gr.Number,
@@ -73,6 +73,56 @@ def on_ui_settings() -> None:
         shared.opts.add_option(key, info)
 
 
+def key_label(provider) -> str:
+    env = " or ".join(provider.env)
+    if not keychain.available():
+        return f"{provider.label} API key (or set {env}). Saved in config.json as plain text: no system keychain here"
+    stored = " · stored ✓" if keychain.get(provider.id) else ""
+    return (f"{provider.label} API key{stored}. Kept in the {keychain.name()}, not in config.json; "
+            f'type {keychain.FORGET} to forget it. Or set {env}')
+
+
+def store_key(provider) -> None:
+    """Settings applied with something in a key box: move it to the keychain and empty the box (and so config.json,
+    which the webui writes right after). "-" forgets the stored key."""
+    from modules import shared
+
+    value = str(shared.opts.data.get(provider.key_setting) or "").strip()
+    if value == keychain.FORGET:
+        if keychain.forget(provider.id):
+            log(f"{provider.label} key removed from the {keychain.name()}.")
+        shared.opts.data[provider.key_setting] = ""
+        return
+    if not value or not keychain.available():
+        return
+    if keychain.put(provider.id, value):
+        log(f"{provider.label} key stored in the {keychain.name()}.")
+    else:
+        log(f"could not store the {provider.label} key in the {keychain.name()}; it stays in config.json.")
+        return
+    shared.opts.data[provider.key_setting] = ""
+
+
+def move_keys_to_keychain() -> None:
+    """Keys saved in config.json by an earlier version (or while there was no keychain) move to the keychain."""
+    from modules import shared
+
+    if not keychain.available():
+        return
+    moved = []
+    for provider in providers.PROVIDERS.values():
+        value = str(shared.opts.data.get(provider.key_setting) or "").strip()
+        if value and value != keychain.FORGET and keychain.put(provider.id, value):
+            shared.opts.data[provider.key_setting] = ""
+            moved.append(provider.label)
+    if moved:
+        try:
+            shared.opts.save(shared.config_filename)
+        except Exception as e:  # --freeze-settings: the keys stay in config.json too
+            log(f"could not rewrite config.json: {e}")
+        log(f"moved the {', '.join(moved)} key(s) from config.json to the {keychain.name()}.")
+
+
 def opt(key: str, default):
     from modules import shared
 
@@ -81,8 +131,11 @@ def opt(key: str, default):
 
 
 def provider_key(provider_id: str) -> str:
+    """Settings box (only filled where there is no keychain), then the keychain, then the environment."""
     provider = providers.get(provider_id)
-    value = opt(provider.key_setting, "") or next((os.environ[e] for e in provider.env if os.environ.get(e)), "")
+    typed = str(opt(provider.key_setting, "") or "").strip()
+    value = ((typed if typed != keychain.FORGET else "") or keychain.get(provider.id)
+             or next((os.environ[e] for e in provider.env if os.environ.get(e)), ""))
     return str(value).strip()
 
 
