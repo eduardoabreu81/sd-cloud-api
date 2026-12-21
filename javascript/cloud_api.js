@@ -14,7 +14,7 @@
 (function () {
     "use strict";
 
-    const TABS = ["txt2img", "img2img"];
+    const TABS = ["txt2img", "img2img", "video"];   // video: reForge's Video tab
     const IGNORABLE = ["steps", "cfg", "neg", "denoise"];
     const EMPTY = {active: false, provider: "", model: "", endpoint: "", layout: "", ignored: []};
     let published = "";
@@ -97,7 +97,7 @@
     const pending = new Set();
 
     async function onGenerateClick(e) {
-        const button = e.target && e.target.closest ? e.target.closest("#txt2img_generate, #img2img_generate") : null;
+        const button = e.target && e.target.closest ? e.target.closest("#txt2img_generate, #img2img_generate, #video_generate") : null;
         if (!button) return;
         const tab = button.id.split("_")[0];
         const s = stateOf(tab);
@@ -131,7 +131,7 @@
 
     function tabOfTarget(target) {
         const id = target && target.id ? target.id : "";
-        const m = /^(txt2img|img2img)_(generate|interrupt)$/.exec(id);
+        const m = /^(txt2img|img2img|video)_(generate|interrupt)$/.exec(id);
         return m ? m[1] : null;
     }
 

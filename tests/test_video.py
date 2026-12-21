@@ -237,3 +237,34 @@ def test_saving_numbers_files_and_writes_the_text(tmp_path):
     assert path.endswith("00005-42.mp4")
     assert (tmp_path / "00005-42.txt").read_text(encoding="utf8") == "prompt\nSeed: 42"
     assert open(path, "rb").read().startswith(b"\x00\x00\x00")
+
+
+def test_reforge_video_tab_refusal_is_skipped_only_for_cloud_jobs(monkeypatch):
+    import sys
+    import types
+
+    from lib_cloud_api import forge
+
+    calls = []
+    media_tabs = types.SimpleNamespace(refusal=lambda tabname, p: calls.append(tabname) or "load a video model")
+    monkeypatch.setitem(sys.modules, "modules", types.SimpleNamespace(ui_media_tabs=media_tabs))
+    monkeypatch.setitem(sys.modules, "modules.ui_media_tabs", media_tabs)
+    monkeypatch.setattr(forge, "has_preset_registry", lambda: False)
+
+    class Script:
+        args_from, args_to = 2, 5
+
+        def title(self):
+            return forge.TITLE
+
+    def processing(enabled, key):
+        return types.SimpleNamespace(scripts=types.SimpleNamespace(alwayson_scripts=[Script()]),
+                                     script_args=[None, None, enabled, key, ""])
+
+    forge.patch_media_refusal()
+    forge.patch_media_refusal()  # twice: wrapped once
+    assert media_tabs.refusal("video", processing(True, "wavespeed:lab/clip")) is None
+    assert media_tabs.refusal("video", processing(False, "wavespeed:lab/clip")) == "load a video model"
+    assert media_tabs.refusal("video", processing(True, "")) == "load a video model"
+    assert media_tabs.refusal("audio", processing(True, "wavespeed:lab/clip")) == "load a video model"
+    assert calls == ["video", "video", "audio"]

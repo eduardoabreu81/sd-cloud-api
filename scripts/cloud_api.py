@@ -40,7 +40,7 @@ _preset_wiring = []      # accordion wiring that waits for it: Forge builds it a
 
 def _grab_components(component, **kwargs):
     elem_id = kwargs.get("elem_id")
-    if elem_id in ("txt2img_generate", "img2img_generate"):
+    if elem_id in ("txt2img_generate", "img2img_generate", "video_generate"):
         _generate_buttons[elem_id] = component
     elif elem_id == "forge_ui_preset":
         _preset_box[:] = [component]
@@ -61,7 +61,12 @@ script_callbacks.on_after_component(_grab_components)
 script_callbacks.on_ui_settings(forge.on_ui_settings)
 if forge.has_preset_registry():
     script_callbacks.on_ui_settings(forge.register_preset)
-script_callbacks.on_app_started(lambda _demo, app: forge.add_routes(app))
+def _on_app_started(_demo, app):
+    forge.add_routes(app)
+    forge.patch_media_refusal()
+
+
+script_callbacks.on_app_started(_on_app_started)
 forge.install_hooks()
 
 
@@ -145,6 +150,9 @@ def _state(tab: str, active: bool, key: str | None, ignored: list, layout: str =
 
 
 class CloudApiScript(scripts.Script):
+    # reForge: also show in its Video tab, with an instance of its own (Forge Neo has no such tab and ignores this)
+    media_tabs = ("video",)
+
     def title(self):
         return forge.TITLE
 
@@ -154,17 +162,19 @@ class CloudApiScript(scripts.Script):
     def ui(self, is_img2img):
         from modules.ui_components import ToolButton
 
-        tab = "img2img" if is_img2img else "txt2img"
+        video_tab = getattr(self, "tabname", None) == "video"   # reForge's Video tab
+        tab = "video" if video_tab else ("img2img" if is_img2img else "txt2img")   # memory, labels, page state
+        mtab = "img2img" if is_img2img else "txt2img"   # which models fit and how Forge's controls map
         registry = forge.has_preset_registry()
         active0 = forge.current_preset_is_api() if registry else False
         provider0 = _initial_provider(tab)
-        kind0 = _initial_kind(tab)
-        choices = _choices(tab, provider0, kind0)
+        kind0 = "video" if video_tab else _initial_kind(tab)
+        choices = _choices(mtab, provider0, kind0)
         model0 = _initial_model(tab, provider0, choices, kind=kind0)
         _p0, m0 = _lookup(model0)
-        d0 = describe(m0, tab) if m0 else dict(EMPTY_DESCRIPTION, info=_empty_note(providers.get(provider0), kind0))
+        d0 = describe(m0, mtab) if m0 else dict(EMPTY_DESCRIPTION, info=_empty_note(providers.get(provider0), kind0))
         d0 = dict(d0, info=d0["info"] + _key_note(providers.get(provider0)))
-        ups0 = updates(plan_slots(m0, tab)) if m0 else [{"visible": False} for _ in range(sum(POOL.values()))]
+        ups0 = updates(plan_slots(m0, mtab)) if m0 else [{"visible": False} for _ in range(sum(POOL.values()))]
 
         with gr.Accordion(label=_accordion_label(active0, registry), open=active0, elem_id=self.elem_id("accordion"),
                           elem_classes=["cxa-accordion"]) as accordion:
@@ -177,8 +187,11 @@ class CloudApiScript(scripts.Script):
                 with gr.Row(equal_height=True):
                     provider = gr.Dropdown(label="Provider", choices=PROVIDER_CHOICES, value=provider0, scale=1,
                                            min_width=140, elem_id=self.elem_id("provider"))
-                    kind = gr.Radio(label="Output", choices=KIND_CHOICES, value=kind0, scale=1, min_width=190,
-                                    elem_id=self.elem_id("kind"), elem_classes=["cxa-kind"])
+                    if video_tab:  # only videos here: a fixed value, not a hidden radio (Gradio 6 can show it again)
+                        kind = gr.State("video")
+                    else:
+                        kind = gr.Radio(label="Output", choices=KIND_CHOICES, value=kind0, scale=1, min_width=190,
+                                        elem_id=self.elem_id("kind"), elem_classes=["cxa-kind"])
                     model = gr.Dropdown(label=_model_label(tab, choices, kind0), choices=choices, value=model0,
                                         scale=5, elem_id=self.elem_id("model"))
                     favorite = ToolButton(STAR if model0 in forge.favorites() else NO_STAR,
@@ -216,7 +229,7 @@ class CloudApiScript(scripts.Script):
         def on_mode(mode_value, key):
             on = is_on(mode_value)
             _p, m = _lookup(key)
-            ignored = describe(m, tab)["ignored"] if m else []
+            ignored = describe(m, mtab)["ignored"] if m else []
             out = [gr.update(label=_accordion_label(on, registry), open=on) if on else
                    gr.update(label=_accordion_label(on, registry)),
                    gr.update(visible=registry and not on), gr.update(visible=registry and not on),
@@ -259,12 +272,12 @@ class CloudApiScript(scripts.Script):
                 return [d["info"], "", "", gr.update(label=d["json_label"]), gr.update(placeholder=""),
                         _state(tab, is_on_now(enable_value), None, []), gr.update(value=NO_STAR),
                         *[gr.update(visible=False) for _ in slots]]
-            d = describe(m, tab)
+            d = describe(m, mtab)
             return [d["info"] + _key_note(p), d["mapping"], d["footer"], gr.update(label=d["json_label"]),
                     gr.update(placeholder=d["json_help"]),
                     _state(tab, is_on_now(enable_value), key, d["ignored"], layout_format(m)),
                     gr.update(value=STAR if key in forge.favorites() else NO_STAR),
-                    *[gr.update(**u) for u in updates(plan_slots(m, tab))]]
+                    *[gr.update(**u) for u in updates(plan_slots(m, mtab))]]
 
         def on_model(key, enable_value):
             p, m = _lookup(key)
@@ -277,17 +290,18 @@ class CloudApiScript(scripts.Script):
         def on_provider(provider_id, current, enable_value, kind_value="image"):
             """New provider or kind: its model list, keeping the model already there when it belongs to it (a pasted
             infotext sets all three at once)."""
-            kind_value = kind_value if kind_value in ("image", "video") else "image"
+            kind_value = "video" if video_tab else (kind_value if kind_value in ("image", "video") else "image")
             forge.remember(**{f"cloud_api_provider_{tab}": provider_id, f"cloud_api_kind_{tab}": kind_value})
-            options = _choices(tab, provider_id, kind_value)
+            options = _choices(mtab, provider_id, kind_value)
             key = _initial_model(tab, provider_id, options, current, kind_value)
             return [gr.update(choices=options, value=key, label=_model_label(tab, options, kind_value)),
                     *describe_model(key, enable_value, kind_value)]
 
         provider.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
                         queue=False, show_progress=False)
-        kind.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
-                    queue=False, show_progress=False)
+        if not video_tab:
+            kind.change(on_provider, inputs=[provider, model, enable, kind], outputs=[model, *model_outputs],
+                        queue=False, show_progress=False)
 
         def on_refresh(provider_id, current, enable_value, kind_value):
             p = providers.get(provider_id)
@@ -317,7 +331,7 @@ class CloudApiScript(scripts.Script):
             if not key:
                 return gr.update(), gr.update()
             favs = forge.toggle_favorite(key)
-            return (gr.update(choices=_choices(tab, provider_id, kind_value), value=key),
+            return (gr.update(choices=_choices(mtab, provider_id, "video" if video_tab else kind_value), value=key),
                     gr.update(value=STAR if key in favs else NO_STAR))
 
         favorite.click(on_favorite, inputs=[model, provider, kind], outputs=[model, favorite], queue=False,
@@ -333,14 +347,15 @@ class CloudApiScript(scripts.Script):
         self.infotext_fields = [
             (provider, lambda d: d.get("Cloud provider") if d.get("Cloud provider") in providers.PROVIDERS else
              ("fal" if d.get("Cloud model") else gr.skip())),
-            (kind, lambda d: ("video" if d.get("Cloud output") == "video" else "image") if d.get("Cloud model")
-             else gr.skip()),
             (model, pasted_key),
             (json_box, lambda d: d.get("Cloud options", "") if d.get("Cloud model") else gr.skip()),
         ]
+        if not video_tab:
+            self.infotext_fields.insert(1, (kind, lambda d: ("video" if d.get("Cloud output") == "video" else "image")
+                                            if d.get("Cloud model") else gr.skip()))
         # keep these out of ui-config.json: the webui would otherwise put back, at every start, the provider, model
         # and model options that were on screen the first time (and the slots' labels change with each model)
-        for component in (enable, provider, kind, model, json_box, *slots):
+        for component in (enable, provider, model, json_box, *slots) + (() if video_tab else (kind,)):
             component.do_not_save_to_config = True
         return [enable, model, json_box, *slots]
 

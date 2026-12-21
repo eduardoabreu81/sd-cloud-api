@@ -533,6 +533,42 @@ def _missing_message(title: str, missing: list) -> str:
     return f"{title} needs {' and '.join(needs)}."
 
 
+# ---- reForge's Video tab ----
+
+def cloud_job_wanted(p) -> bool:
+    """Whether this processing object will run in the cloud: the Cloud API script among its scripts, switched on
+    (API preset, or the Enable box), with a model picked. Read from the script arguments, before before_process."""
+    runner = getattr(p, "scripts", None)
+    script = next((s for s in getattr(runner, "alwayson_scripts", []) or [] if s.title() == TITLE), None)
+    if script is None or script.args_from is None:
+        return False
+    args = list(getattr(p, "script_args", []) or [])[script.args_from:script.args_to]
+    if len(args) < 2 or not args[1]:
+        return False
+    return current_preset_is_api() if has_preset_registry() else bool(args[0])
+
+
+def patch_media_refusal() -> None:
+    """reForge's Video tab refuses to run unless its checkpoint list holds a video model, before any script runs.
+    A cloud generation needs no local model, so the refusal is skipped for it, in memory only (no webui file is
+    changed). Without that tab (Forge Neo) there is nothing to do."""
+    try:
+        from modules import ui_media_tabs
+    except Exception:
+        return
+    original = getattr(ui_media_tabs, "refusal", None)
+    if original is None or getattr(original, "cloud_api", False):
+        return
+
+    def refusal(tabname, p):
+        if tabname == "video" and cloud_job_wanted(p):
+            return None
+        return original(tabname, p)
+
+    refusal.cloud_api = True
+    ui_media_tabs.refusal = refusal
+
+
 # ---- the estimate route (asked by the page before a cloud Generate) ----
 
 def add_routes(app) -> None:
