@@ -37,8 +37,10 @@ TAG = "sd-cloud-api"
 FAMILIES = {
     "sd1": {"label": "SD 1.5", "model_field": "checkpointModel", "size": (64, 2048, 512), "multiple": 16,
             "steps": (1, 150, 20), "cfg": (0.0, 30.0, 7.0), "quantity": 12, "clip_skip": True},
+    # SDXL always reads CLIP's penultimate layer (the webui ignores clip skip for it); sending Forge's clip skip 1
+    # made Civitai return noise (21-12-2026), so it is left to Civitai
     "sdxl": {"label": "SDXL", "model_field": "checkpointModel", "size": (64, 2048, 1024), "multiple": 16,
-             "steps": (1, 150, 20), "cfg": (0.0, 30.0, 7.0), "quantity": 12, "clip_skip": True},
+             "steps": (1, 150, 20), "cfg": (0.0, 30.0, 7.0), "quantity": 12, "clip_skip": False},
     "flux1": {"label": "Flux.1", "model_field": "diffusionModel", "size": (832, 1216, 1024), "multiple": 16,
               "steps": (4, 50, 28), "cfg": (1.0, 20.0, 3.5), "quantity": 4, "clip_skip": False},
     "anima": {"label": "Anima", "model_field": "diffusionModel", "size": (64, 2048, 1024), "multiple": 16,

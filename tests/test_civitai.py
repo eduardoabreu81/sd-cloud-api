@@ -88,7 +88,9 @@ def test_step_input_txt2img_and_img2img():
     assert data["operation"] == "createImage" and "strength" not in data and "loras" not in data
     assert data["checkpointModel"] == SDXL_AIR and data["ecosystem"] == "sdxl" and data["engine"] == "sdcpp"
     assert data["width"] == 992 and data["negativePrompt"] == "x" and data["cfgScale"] == 6   # multiple of 16
-    assert data["quantity"] == 2 and data["clipSkip"] == 2
+    assert data["quantity"] == 2 and "clipSkip" not in data   # SDXL: left to Civitai (clip skip 1 gave noise)
+    sd1 = civitai.model_entry("urn:air:sd1:checkpoint:civitai:4384@128713", "DreamShaper · 8", "SD 1.5")
+    assert civitai.step_input(sd1, args)["clipSkip"] == 2
     data = civitai.step_input(m, dict(args, image_url="data:image/png;base64,AA"))
     assert data["operation"] == "createVariant" and data["image"].startswith("data:") and data["strength"] == 0.6
 

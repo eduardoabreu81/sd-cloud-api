@@ -58,8 +58,12 @@ def uses(model: dict, tab: str) -> list[tuple[str, str]]:
     for field, sources in assign_pictures(model, tab).items():
         out.append((" + ".join(SOURCE_LABEL[s] for s in sources), field))
     if "civitai" in model:   # Civitai runs the checkpoint with Forge's own sampler, schedule, clip skip and LoRAs
-        out += [("Sampling method", "sampleMethod"), ("Schedule type", "schedule"), ("Clip skip", "clipSkip"),
-                ("`<lora:…>` tags", "loras")]
+        from .providers.civitai import FAMILIES
+
+        family = FAMILIES.get(model["civitai"].get("ecosystem") or "", {})
+        out += [("Sampling method", "sampleMethod"), ("Schedule type", "schedule")]
+        out += [("Clip skip", "clipSkip")] if family.get("clip_skip") else []
+        out += [("`<lora:…>` tags", "loras")]
     return out
 
 
