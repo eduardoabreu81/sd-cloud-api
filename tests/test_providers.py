@@ -34,7 +34,7 @@ def test_split_key_reads_old_bare_endpoints_as_fal():
     assert providers.split_key("fal-ai/flux/dev") == ("fal", "fal-ai/flux/dev")
     assert providers.split_key("openai:gpt-image-2") == ("openai", "gpt-image-2")
     assert providers.split_key("") == ("fal", "")
-    assert list(providers.PROVIDERS) == ["fal", "wavespeed", "replicate", "openrouter", "google", "openai"]
+    assert list(providers.PROVIDERS) == ["fal", "wavespeed", "replicate", "openrouter", "google", "openai", "civitai"]
 
 
 def test_client_without_key_says_where_to_put_it():

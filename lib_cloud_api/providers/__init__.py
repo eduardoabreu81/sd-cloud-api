@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from . import fal, google, openai, openrouter, replicate, wavespeed
+from . import civitai, fal, google, openai, openrouter, replicate, wavespeed
 from .base import Provider
 
 PROVIDERS: dict[str, Provider] = {p.id: p for p in (fal.PROVIDER, wavespeed.PROVIDER, replicate.PROVIDER,
-                                                    openrouter.PROVIDER, google.PROVIDER, openai.PROVIDER)}
+                                                    openrouter.PROVIDER, google.PROVIDER, openai.PROVIDER,
+                                                    civitai.PROVIDER)}
 DEFAULT = "fal"
 
 

@@ -15,7 +15,7 @@
 
 Generate images and videos with hosted models - GPT Image, Nano Banana, FLUX, Seedream, Wan, Kling and well over a thousand more - right from the txt2img and img2img tabs. Your prompt, size, seed, batch, img2img picture, inpaint mask and ImageStitch pictures go to the model you pick, and the results come back to the gallery with their parameters, like any local generation. No new tab, no local model to load.
 
-Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google AI Studio** and **OpenAI**.
+Seven providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google AI Studio**, **OpenAI** and **Civitai**, where the community's own checkpoints and LoRAs run, paid with Buzz.
 
 <p align="center">
   <img src=".github/images/ui_accordion.png" width="760" alt="The Cloud API accordion in txt2img with GPT Image 2.6 Flare picked: provider, Image / Video switch, model, price, the Forge controls it uses and ignores, and its model options"/>
@@ -47,7 +47,8 @@ Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google A
 ### v0.1.0 - First Release
 
 - **Hosted models in txt2img and img2img** - pick a provider and a model in the **Cloud API** accordion and press **Generate (API)**
-- **Six providers** - fal, WaveSpeed, Replicate, OpenRouter, Google AI Studio and OpenAI
+- **Seven providers** - fal, WaveSpeed, Replicate, OpenRouter, Google AI Studio, OpenAI and Civitai
+- **Civitai checkpoints and LoRAs in the cloud** - search them or paste a link, pick the version, and generate with Forge's own sampler, schedule and clip skip, paid with blue Buzz
 - **Images and videos** - an **Image / Video** switch next to the provider, and the clip plays in the WebUI's own player
 - **Cost check before you spend** - an estimate for the whole run, and a question when it goes above your limit
 - **Keys kept in the system keychain** - not in `config.json`
@@ -110,11 +111,23 @@ Six providers: **fal**, **WaveSpeed**, **Replicate**, **OpenRouter**, **Google A
 - The WebUI's HTTP API generates in the cloud too, one call at a time ([HTTP API on the Wiki](https://github.com/eduardoabreu81/sd-cloud-api/wiki/HTTP-API))
 - With [Regional Boxes](https://github.com/eduardoabreu81/sd-regional-boxes-neo), the boxes you draw reach FLUX 3, Krea Edit, MOSS-Image and Ideogram models in the layout each one reads
 
+### 🟦 Civitai
+*[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-cloud-api/wiki/Providers#civitai)*
+
+- Run the community's checkpoints and LoRAs (SD 1.5, SDXL, Pony, Illustrious, NoobAI, Flux.1, Anima, Qwen) without downloading them
+- **Checkpoint box** - search by name, or paste a model link, version link, AIR or id. A model with many versions lists them all in a **Version** dropdown
+- **LoRA box** - search or paste the same way; each LoRA picked is added as a line, with its weight, in one field you can edit. `<lora:…>` tags in the prompt work too, for the LoRAs you have
+- **Checkpoint selected in Forge** - runs the checkpoint in Forge's own dropdown, found on Civitai by its CivitAI Browser Neo info or its hash
+- Forge's sampler, schedule, clip skip, steps and CFG are used as they are
+- Paid with **blue Buzz** by default: safe-for-work pictures only, as on Civitai itself. Yellow Buzz, for mature pictures, is a setting
+- The cost check asks Civitai for the exact price in Buzz before a run. 🔄 shows your Buzz balance
+
 ### 🔐 Keys
 
 - Each provider has its own key box in **Settings → Cloud API**
 - Keys are moved to the system keychain (Windows Credential Manager, macOS Keychain, Secret Service on Linux) and the box is emptied. They never stay in `config.json` where a keychain exists
-- Environment variables work too (`FAL_KEY`, `OPENAI_API_KEY`...)
+- Environment variables work too (`FAL_KEY`, `OPENAI_API_KEY`, `CIVITAI_API_TOKEN`...)
+- Civitai also uses the key you set in [CivitAI Browser Neo](https://github.com/eduardoabreu81/sd-civitai-browser-neo), if there is one
 
 ---
 
@@ -149,6 +162,7 @@ Edits made in img2img, each with a different provider. The pictures on the left 
 | **OpenRouter** | ✅ | ✅ | Comes with the extension, 🔄 updates it | [openrouter.ai](https://openrouter.ai/settings/keys) |
 | **Google AI Studio** | ✅ | ✅ | Comes with the extension | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | **OpenAI** | ✅ | - | Comes with the extension | [platform.openai.com](https://platform.openai.com/api-keys) |
+| **Civitai** | ✅ | - | Search box (millions of models) | [civitai.com](https://civitai.com/user/account) |
 
 Google's Nano Banana models need billing turned on in your Google project: on the free tier they answer with an error, and the extension tells you so.
 
@@ -194,6 +208,8 @@ To go back to local generation, pick your usual UI preset (or untick the box on 
 | Picture format to ask for | png | png, jpeg, webp, or the model's default, for models that let you choose |
 | Safety checker | model default | On or off, for models that let you turn it off |
 | Give up on a request after | 900 s | How long to wait for one picture or video |
+| Civitai: pay with | Blue Buzz | Blue Buzz (safe-for-work pictures only) or yellow Buzz (mature pictures allowed) |
+| Civitai: ask before a Generate estimated above | 250 Buzz | The cost limit for Civitai, in Buzz |
 | Scripts that still prepare the prompt | Dynamic Prompts, Wildcards | Words from the titles of the scripts that run before a cloud generation |
 
 ---
@@ -203,6 +219,7 @@ To go back to local generation, pick your usual UI preset (or untick the box on 
 - **Hires. fix** does not run on cloud pictures. Send the picture to img2img or Extras to upscale it with a local model
 - **Generate Forever** is off with the API preset. Use batch count for several runs
 - **OpenAI** has no video models
+- **Civitai**: pictures only (no video), no inpaint mask (img2img works), and Chroma, Flux.2 and other families its generator runs differently are not offered. Blue Buzz never pays for mature pictures
 - **Estimates** are missing for models billed by tokens (OpenAI GPT Image, some OpenRouter models) and for every Replicate model, because Replicate publishes no prices through its API. For these, check the provider's page. The extension still asks before a run of more than one picture
 - **More than three extra pictures**: the accordion has three extra picture boxes. A model that takes more gets the rest through Advanced JSON, as picture URLs
 - The X/Y/Z plot has no axis for the cloud model

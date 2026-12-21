@@ -74,6 +74,8 @@ class Provider:
     make_client: Callable          # (key, timeout) -> client with run(model, args, on_status=, should_stop=)
     fetch: Callable | None = None  # (key, session) -> catalog doc
     price_note: str = ""           # said when a model has no readable price
+    fallback_options: tuple = ()   # other extensions' settings that may hold the same key (Civitai Browser's)
+    currency: str = "usd"          # "usd", or "buzz" for Civitai (priced live by the provider, not from the list)
 
     def client(self, key: str, timeout: float):
         if not key:

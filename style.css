@@ -54,12 +54,12 @@
     margin-top: auto;
 }
 
-/* controls a hosted model never uses */
-body.cxa-active-txt2img #txt2img_sampling,
-body.cxa-active-txt2img #txt2img_scheduler,
+/* controls a hosted model never uses (Civitai runs the checkpoint with Forge's sampler and schedule: cxa-sampler-<tab>) */
+body.cxa-active-txt2img:not(.cxa-sampler-txt2img) #txt2img_sampling,
+body.cxa-active-txt2img:not(.cxa-sampler-txt2img) #txt2img_scheduler,
 body.cxa-active-txt2img #txt2img_enable.input-accordion,
-body.cxa-active-img2img #img2img_sampling,
-body.cxa-active-img2img #img2img_scheduler,
+body.cxa-active-img2img:not(.cxa-sampler-img2img) #img2img_sampling,
+body.cxa-active-img2img:not(.cxa-sampler-img2img) #img2img_scheduler,
 body.cxa-active-img2img #img2img_enable.input-accordion {
     display: none !important;
 }
@@ -95,4 +95,25 @@ body.cxa-ignore-denoise-img2img #img2img_denoising_strength {
     border: 1px solid var(--border-color-primary, #4b5563);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     font-size: 0.9em;
+}
+
+/* Civitai: search rows and the LoRA box */
+.cxa-accordion .cxa-civitai {
+    padding: 6px 8px;
+}
+
+.cxa-accordion .cxa-loras textarea {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85em;
+}
+
+/* each Civitai row: search box, 🔍 and dropdown share one baseline, the button at the height of the fields */
+.cxa-accordion .cxa-civitai-row {
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.cxa-accordion .cxa-civitai-row > button {
+    align-self: flex-end;
+    margin-bottom: 2px;
 }

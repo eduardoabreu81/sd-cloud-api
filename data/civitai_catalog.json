@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "provider": "civitai",
+ "built_at": "2026-12-21T00:00:00Z",
+ "source": "bundled",
+ "model_count": 1,
+ "models": [
+  {
+   "endpoint_id": "local",
+   "title": "Checkpoint selected in Forge",
+   "lab": "Same as local",
+   "category": "text-to-image",
+   "tabs": [
+    "txt2img",
+    "img2img"
+   ],
+   "description": "The checkpoint in Forge's Checkpoint dropdown, found on Civitai by its download info or its SHA256.",
+   "inputs": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "negative_prompt",
+     "type": "string",
+     "wire": "negativePrompt"
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "default": 1024
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "default": 1024
+    },
+    {
+     "name": "num_inference_steps",
+     "type": "integer",
+     "default": 20,
+     "wire": "steps"
+    },
+    {
+     "name": "guidance_scale",
+     "type": "number",
+     "default": 7.0,
+     "wire": "cfgScale"
+    },
+    {
+     "name": "seed",
+     "type": "integer",
+     "min": 0,
+     "max": 4294967295
+    },
+    {
+     "name": "num_images",
+     "type": "integer",
+     "min": 1,
+     "max": 12,
+     "default": 1,
+     "wire": "quantity"
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "min": 0.0,
+     "max": 1.0,
+     "default": 0.7
+    },
+    {
+     "name": "image_url",
+     "type": "string",
+     "media_kind": "image",
+     "wire": "image"
+    },
+    {
+     "name": "output_format",
+     "type": "enum",
+     "enum": [
+      "jpeg",
+      "png"
+     ],
+     "default": "jpeg",
+     "wire": "outputFormat"
+    }
+   ],
+   "pricing": "Priced in Buzz by Civitai at Generate",
+   "price": {
+    "kind": "buzz"
+   },
+   "civitai": {
+    "local": true
+   },
+   "featured": true
+  }
+ ]
+}

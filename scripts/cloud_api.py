@@ -24,11 +24,11 @@ from lib_cloud_api.describe import describe  # noqa: E402
 from lib_cloud_api.errors import CloudError  # noqa: E402
 from lib_cloud_api.layout import layout_format  # noqa: E402
 from lib_cloud_api.mapping import plan_slots  # noqa: E402
-from lib_cloud_api.slots_ui import ORDER, POOL, collect, updates  # noqa: E402
+from lib_cloud_api.slots_ui import ORDER, POOL, collect, pool_size, updates  # noqa: E402
 
 # Gradio 6 takes a component out of the page with visible=False; "hidden" keeps it there, out of sight
 HIDDEN = "hidden" if int(gr.__version__.split(".")[0]) >= 6 else False
-STAR, NO_STAR, REFRESH = "★", "☆", "🔄"
+STAR, NO_STAR, REFRESH, SEARCH = "★", "☆", "🔄", "🔍"
 LOCKED_HINT = "Switch the **UI Preset** to **API** to generate with hosted models. Any other preset generates locally."
 
 _generate_buttons = {}
@@ -134,9 +134,15 @@ def _empty_note(provider, kind: str = "image") -> str:
 
 
 def _key_note(provider) -> str:
+    note = ""
+    if provider.id == "civitai":
+        note = ("  \nPaid with **yellow Buzz**: mature pictures allowed." if forge.opt("cloud_api_civitai_buzz", "blue")
+                == "yellow" else "  \nPaid with **blue Buzz**: safe-for-work pictures only. Civitai withholds a "
+                "picture that comes out mature, and the Buzz may still be spent (Settings → Cloud API to pay with "
+                "yellow Buzz).")
     if forge.provider_key(provider.id):
-        return ""
-    return f"  \n⚠ No {provider.label} key yet: add it in Settings → Cloud API to generate."
+        return note
+    return f"  \n⚠ No {provider.label} key yet: add it in Settings → Cloud API to generate." + note
 
 
 def _model_label(tab: str, choices: list, kind: str = "image") -> str:
@@ -197,7 +203,26 @@ class CloudApiScript(scripts.Script):
                     favorite = ToolButton(STAR if model0 in forge.favorites() else NO_STAR,
                                           elem_id=self.elem_id("favorite"), tooltip="Favorite: show it first")
                     refresh = ToolButton(REFRESH, elem_id=self.elem_id("refresh"),
-                                         tooltip="Download this provider's model list again")
+                                         tooltip="Download this provider's model list again (Civitai: show the Buzz "
+                                                 "balance)")
+                with gr.Group(visible=provider0 == "civitai", elem_classes=["cxa-civitai"]) as civitai_box:
+                    with gr.Row(equal_height=True, elem_classes=["cxa-civitai-row"]):
+                        ckpt_search = gr.Textbox(label="Civitai checkpoint", scale=5, lines=1, max_lines=1,
+                                                 elem_id=self.elem_id("ckpt_search"),
+                                                 placeholder="Search Civitai checkpoints, or paste a link, AIR or id")
+                        ckpt_go = ToolButton(SEARCH, elem_id=self.elem_id("ckpt_go"), tooltip="Search Civitai")
+                        version = gr.Dropdown(label="Version", choices=[], value=None, scale=2, min_width=160,
+                                              elem_id=self.elem_id("version"))
+                    with gr.Row(equal_height=True, elem_classes=["cxa-civitai-row"]):
+                        lora_search = gr.Textbox(label="Civitai LoRA", scale=5, lines=1, max_lines=1,
+                                                 elem_id=self.elem_id("lora_search"),
+                                                 placeholder="Search Civitai LoRAs, or paste a link, AIR or id")
+                        lora_go = ToolButton(SEARCH, elem_id=self.elem_id("lora_go"), tooltip="Search Civitai LoRAs")
+                        lora_found = gr.Dropdown(label="Add a LoRA", choices=[], value=None, scale=2, min_width=160,
+                                                 elem_id=self.elem_id("lora_found"))
+                    loras_box = gr.Textbox(label="LoRAs · one per line, :weight at the end (<lora:…> tags in the "
+                                                 "prompt work too)", lines=2, elem_id=self.elem_id("loras"), elem_classes=["cxa-loras"],
+                                           placeholder="urn:air:sdxl:lora:civitai:123@456:0.8")
                 info = gr.Markdown(d0["info"], elem_classes=["cxa-info"])
                 mapping = gr.Markdown(d0["mapping"], elem_classes=["cxa-mapping"])
                 slots = []
@@ -306,6 +331,16 @@ class CloudApiScript(scripts.Script):
         def on_refresh(provider_id, current, enable_value, kind_value):
             p = providers.get(provider_id)
             key_value = forge.provider_key(p.id)
+            if p.id == "civitai":   # no list to download: models come from the search box; show the balance
+                if not key_value:
+                    gr.Warning("Add your Civitai key in Settings → Cloud API first (or in CivitAI Browser Neo).")
+                else:
+                    try:
+                        b = p.client(key_value, 30).balance()
+                        gr.Info("Civitai Buzz: " + " · ".join(f"{k} {int(v):,}" for k, v in b.items()))
+                    except Exception as e:
+                        gr.Warning(f"Could not read the Civitai Buzz balance: {e}")
+                return on_provider(provider_id, current, enable_value, kind_value)
             if p.fetch is None:
                 gr.Info(f"{p.label}'s model list ships with the extension; nothing to download.")
                 return on_provider(provider_id, current, enable_value, kind_value)
@@ -337,6 +372,122 @@ class CloudApiScript(scripts.Script):
         favorite.click(on_favorite, inputs=[model, provider, kind], outputs=[model, favorite], queue=False,
                        show_progress=False)
 
+        # ---- Civitai: search boxes, versions, LoRAs ----
+        provider.change(lambda pid: gr.update(visible=pid == "civitai"), inputs=[provider], outputs=[civitai_box],
+                        queue=False, show_progress=False)
+        found_versions: dict = {}   # model key -> entries of the versions offered in the Version dropdown
+
+        def civitai_site():
+            from lib_cloud_api.providers import civitai
+
+            return civitai.Site(forge.provider_key("civitai") or None)
+
+        def model_choices(entries):
+            """Dropdown choices: the selected-checkpoint entry, favorites, then what was just found."""
+            from lib_cloud_api.providers import civitai
+
+            catalog = civitai.remember(entries, [providers.split_key(f)[1] for f in forge.favorites()
+                                                 if f.startswith("civitai:")])
+            favs = set(forge.favorites())
+            keep = [civitai.LOCAL] + [m["endpoint_id"] for m in catalog.models
+                                      if providers.model_key("civitai", m["endpoint_id"]) in favs]
+            keep += [e["air"] for e in entries]
+            out, seen = [], set()
+            for endpoint in keep:
+                m = catalog.get(endpoint)
+                key = providers.model_key("civitai", endpoint)
+                if m is not None and key not in seen:
+                    seen.add(key)
+                    out.append((Catalog.label(m, key in favs), key))
+            return out
+
+        def on_ckpt_search(text, enable_value):
+            text = (text or "").strip()
+            try:
+                entries = civitai_site().resolve(text, "checkpoint") if text else civitai_site().search("", "checkpoint")
+            except Exception as e:
+                gr.Warning(f"Civitai search failed: {e}")
+                return [gr.update(), *[gr.update() for _ in model_outputs]]
+            if not entries:
+                gr.Info("Civitai found no checkpoint it can generate with for that (SD 1.5, SDXL, Pony, Illustrious, "
+                        "NoobAI, Flux.1, Anima, Qwen).")
+                return [gr.update(), *[gr.update() for _ in model_outputs]]
+            options = model_choices(entries)
+            key = providers.model_key("civitai", entries[0]["air"])
+            return [gr.update(choices=options, value=key, label=_model_label(tab, options)),
+                    *describe_model(key, enable_value)]
+
+        for trigger in (ckpt_go.click, ckpt_search.submit):
+            trigger(on_ckpt_search, inputs=[ckpt_search, enable], outputs=[model, *model_outputs],
+                    show_progress="minimal")
+
+        def on_versions(key):
+            """The Version dropdown: every version of the model on screen that Civitai can generate with."""
+            p, m = _lookup(key)
+            if p.id != "civitai" or m is None or not (m.get("civitai") or {}).get("model_id"):
+                return gr.update(choices=[], value=None)
+            try:
+                entries = civitai_site().versions(m["civitai"]["model_id"], "checkpoint")
+            except Exception as e:
+                forge.log(f"could not list the versions on Civitai: {e}")
+                return gr.update(choices=[], value=None)
+            found_versions[key] = entries
+            choices = [(e["title"].split(" · ", 1)[-1], providers.model_key("civitai", e["air"])) for e in entries]
+            return gr.update(choices=choices, value=key if key in [c[1] for c in choices] else None)
+
+        model.change(on_versions, inputs=[model], outputs=[version], show_progress=False)
+
+        def on_version(chosen, current, enable_value):
+            if not chosen or chosen == current:
+                return [gr.update(), *[gr.update() for _ in model_outputs]]
+            entries = next((v for v in found_versions.values() if any(
+                providers.model_key("civitai", e["air"]) == chosen for e in v)), [])
+            entry = [e for e in entries if providers.model_key("civitai", e["air"]) == chosen]
+            options = model_choices(entry)
+            return [gr.update(choices=options, value=chosen), *describe_model(chosen, enable_value)]
+
+        version.input(on_version, inputs=[version, model, enable], outputs=[model, *model_outputs],
+                      show_progress=False)
+
+        lora_offers: dict = {}   # AIR -> entry, for the "Add a LoRA" dropdown
+
+        def on_lora_search(text, key):
+            text = (text or "").strip()
+            if not text:
+                return gr.update()
+            try:
+                entries = civitai_site().resolve(text, "lora")
+            except Exception as e:
+                gr.Warning(f"Civitai search failed: {e}")
+                return gr.update()
+            _p, m = _lookup(key)
+            ecosystem = ((m or {}).get("civitai") or {}).get("ecosystem")
+            if ecosystem:   # only LoRAs of the checkpoint's family ("selected in Forge": any, checked at Generate)
+                entries = [e for e in entries if e["ecosystem"] == ecosystem]
+            if not entries:
+                gr.Info("Civitai found no LoRA for that" + (f" in the {ecosystem} family." if ecosystem else "."))
+                return gr.update(choices=[], value=None)
+            lora_offers.update({e["air"]: e for e in entries})
+            return gr.update(choices=[(f"{e['title']} · {e['base_model'] or e['ecosystem']}", e["air"])
+                                      for e in entries], value=None)
+
+        for trigger in (lora_go.click, lora_search.submit):
+            trigger(on_lora_search, inputs=[lora_search, model], outputs=[lora_found], show_progress="minimal")
+
+        def on_lora_pick(air, text):
+            from lib_cloud_api.providers import civitai
+
+            if not air:
+                return gr.update(), gr.update()
+            if air in [ref for ref, _w, _n in civitai.parse_lora_lines(text)]:
+                return gr.update(), gr.update(value=None)
+            entry = lora_offers.get(air, {})
+            line = civitai.lora_line(air, 1.0, entry.get("title", ""))
+            return gr.update(value=(text.rstrip() + "\n" if (text or "").strip() else "") + line), gr.update(value=None)
+
+        lora_found.input(on_lora_pick, inputs=[lora_found, loras_box], outputs=[loras_box, lora_found],
+                         show_progress=False)
+
         def pasted_key(d):
             if not d.get("Cloud model"):
                 return gr.skip()
@@ -355,11 +506,13 @@ class CloudApiScript(scripts.Script):
                                             if d.get("Cloud model") else gr.skip()))
         # keep these out of ui-config.json: the webui would otherwise put back, at every start, the provider, model
         # and model options that were on screen the first time (and the slots' labels change with each model)
-        for component in (enable, provider, model, json_box, *slots) + (() if video_tab else (kind,)):
+        for component in (enable, provider, model, json_box, *slots, ckpt_search, version, lora_search, lora_found,
+                          loras_box) + (() if video_tab else (kind,)):
             component.do_not_save_to_config = True
-        return [enable, model, json_box, *slots]
+        return [enable, model, json_box, *slots, loras_box]
 
-    def before_process(self, p, enable, key, json_text, *slot_values):
+    def before_process(self, p, enable, key, json_text, *rest):
+        slot_values, loras_text = rest[:pool_size()], (rest[pool_size()] if len(rest) > pool_size() else "") or ""
         active = forge.preset_is_api_for(p) if forge.has_preset_registry() else bool(enable)
         if not active or not key:
             return
@@ -369,7 +522,8 @@ class CloudApiScript(scripts.Script):
         tab = "img2img" if self.is_img2img else "txt2img"
         plain, pictures = collect(plan_slots(model, tab), list(slot_values))
         p._cloud_api_job = forge.Job(endpoint=model["endpoint_id"], provider=provider.id, options=plain,
-                                     pictures=pictures, json_text=json_text or "", stitch=forge.stitch_pictures(p))
+                                     pictures=pictures, json_text=json_text or "", stitch=forge.stitch_pictures(p),
+                                     loras_text=str(loras_text))
         forge.defer_model_load(p)
 
 

@@ -44,6 +44,7 @@
             const s = stateOf(tab);
             snapshot[tab] = {active: s.active, provider: s.provider, endpoint: s.endpoint, layout: s.layout};
             body.classList.toggle(`cxa-active-${tab}`, s.active);
+            body.classList.toggle(`cxa-sampler-${tab}`, s.active && s.provider === "civitai");   // Civitai uses Forge's sampler
             for (const key of IGNORABLE) body.classList.toggle(`cxa-ignore-${key}-${tab}`, s.active && s.ignored.includes(key));
         }
         const text = JSON.stringify(snapshot);

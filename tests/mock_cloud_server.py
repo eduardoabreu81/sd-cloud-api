@@ -5,7 +5,8 @@
 Then start Forge with these variables (any API keys) and every provider talks to the mock:
 
     SD_CLOUD_API_FAL_QUEUE_URL=http://127.0.0.1:8765
-    SD_CLOUD_API_WAVESPEED_URL=http://127.0.0.1:8765/wavespeed   (and the same for replicate, openrouter, google, openai)
+    SD_CLOUD_API_WAVESPEED_URL=http://127.0.0.1:8765/wavespeed   (and the same for replicate, openrouter, google, openai,
+    civitai, civitai_site; SD_CLOUD_API_CIVITAI_BUZZ_URL=http://127.0.0.1:8765/civitai_buzz)
 
 fal keeps the paths of tests/mock_fal_server.py. The others answer at /<provider>/... with the documented shapes:
 WaveSpeed and Replicate list two small models each (one text-to-image, one edit), so 🔄 has something to download.
@@ -24,7 +25,8 @@ try:
 except ImportError:  # run as a script from tests/
     import mock_fal_server as fal_mock
 
-PROVIDERS = ("wavespeed", "replicate", "openrouter", "google", "openai")
+PROVIDERS = ("wavespeed", "replicate", "openrouter", "google", "openai", "civitai", "civitai_site",
+             "civitai_buzz")
 FILES = {}
 
 WS_MODELS = [
@@ -41,6 +43,27 @@ WS_MODELS = [
              "prompt": {"type": "string"}, "images": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
              "size": {"type": "string"}, "seed": {"type": "integer"}}}}]}},
 ]
+
+
+# ---- Civitai: two checkpoint versions and a LoRA on the "site"; a prompt with "mature" comes back withheld ----
+
+CIV_MODELS = {
+    7001: {"id": 7001, "name": "Mock Illustrious", "type": "Checkpoint", "nsfw": False, "modelVersions": [
+        {"id": 7102, "name": "v2", "baseModel": "Illustrious", "supportsGeneration": True},
+        {"id": 7101, "name": "v1", "baseModel": "Illustrious", "supportsGeneration": True}]},
+    7002: {"id": 7002, "name": "Mock Anime LoRA", "type": "LORA", "nsfw": False, "modelVersions": [
+        {"id": 7201, "name": "v1", "baseModel": "Illustrious", "supportsGeneration": True}]},
+}
+
+
+def civ_version(version_id: int):
+    for model in CIV_MODELS.values():
+        for v in model["modelVersions"]:
+            if v["id"] == version_id:
+                kind = "lora" if model["type"] == "LORA" else "checkpoint"
+                return dict(v, modelId=model["id"], air=f"urn:air:sdxl:{kind}:civitai:{model['id']}@{v['id']}",
+                            model={"name": model["name"], "type": model["type"], "nsfw": False})
+    return None
 
 
 def rep_model(name, inputs, required):
@@ -131,6 +154,27 @@ class Handler(fal_mock.Handler):
             return self._json(401, {"error": {"message": "Missing key"}, "detail": "Missing key", "message": "no key"})
         self._log(provider, path, body)
         base = f"{self._base()}/{provider}"
+        if provider == "civitai":
+            query = self.path.split("?", 1)[1] if "?" in self.path else ""
+            step = (body.get("steps") or [{}])[0]
+            inp = step.get("input") or {}
+            cost = 3 * int(inp.get("quantity", 1) or 1)
+            account = "yellow" if body.get("allowMatureContent") else "blue"
+            tx = {"list": [{"type": "debit", "amount": cost, "accountType": account}], "insufficientBuzz": False}
+            wid = uuid.uuid4().hex[:12]
+            if "whatif=true" in query:
+                return self._json(200, {"id": wid, "status": "unassigned", "cost": {"total": cost}, "transactions": tx})
+            size = {"image_size": {"width": inp.get("width", 1024), "height": inp.get("height", 1024)}}
+            ids = []
+            for i in range(int(inp.get("quantity", 1) or 1)):
+                fid = uuid.uuid4().hex[:12]
+                FILES[fid] = fal_mock.picture(f"civitai {inp.get('ecosystem')}", size, i)
+                ids.append(fid)
+            withheld = "mature" in str(inp.get("prompt", "")) and not body.get("allowMatureContent")
+            images = [{"id": f, "url": None if withheld else f"{base}/files/{f}.png", "available": not withheld}
+                      for f in ids]
+            fal_mock.STATE[wid] = {"polls": 0, "images": images, "input": inp, "tx": tx}
+            return self._json(200, {"id": wid, "status": "unassigned", "transactions": tx, "cost": {"total": cost}})
         if provider == "wavespeed":
             if path == "/api/v3/media/uploads":
                 fid = uuid.uuid4().hex[:12]
@@ -184,8 +228,38 @@ class Handler(fal_mock.Handler):
             return self._png(FILES.get(m.group(1)) or fal_mock.picture(provider, {}, 0))
         if provider == "openrouter" and path.startswith("/api/v1/images/models"):
             return self._json(200, {"data": []} if path.endswith("models") else {"endpoints": []})
+        if provider == "civitai_site":
+            if path == "/models":
+                from urllib.parse import parse_qs
+
+                q = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+                lora = "LORA" in (q.get("types") or [""])[0]
+                items = [m for m in CIV_MODELS.values() if (m["type"] == "LORA") == lora]
+                return self._json(200, {"items": items, "metadata": {}})
+            m = re.fullmatch(r"/models/(\d+)", path)
+            if m:
+                model = CIV_MODELS.get(int(m.group(1)))
+                return self._json(200, model) if model else self._json(404, {"error": "Not found"})
+            m = re.fullmatch(r"/model-versions/(\d+)", path)
+            if m:
+                found = civ_version(int(m.group(1)))
+                return self._json(200, found) if found else self._json(404, {"error": "Not found"})
+            return self._json(404, {"error": "Not found"})
         if not self._authorized(provider):
             return self._json(401, {"message": "Missing key", "detail": "Missing key"})
+        if provider == "civitai_buzz":
+            return self._json(200, {"result": {"data": {"json": {"blue": 1000, "green": 0, "yellow": 50}}}})
+        if provider == "civitai":
+            wid = path.rstrip("/").split("/")[-1]
+            job = fal_mock.STATE.get(wid)
+            if not job:
+                return self._json(404, {"title": "Not Found"})
+            job["polls"] += 1
+            done = job["polls"] >= 2
+            step = {"$type": "imageGen", "name": "image", "input": job["input"],
+                    "output": {"images": job["images"] if done else [], "errors": []}}
+            return self._json(200, {"id": wid, "status": "succeeded" if done else "processing", "steps": [step],
+                                    "transactions": job["tx"], "cost": {"total": job["tx"]["list"][0]["amount"]}})
         if provider == "wavespeed":
             if path == "/api/v3/models":
                 return self._json(200, {"code": 200, "message": "success", "data": WS_MODELS})
@@ -220,6 +294,17 @@ class Handler(fal_mock.Handler):
         if m:
             FILES[m.group(1)] = raw
             return self._json(200, {})
+        return self._json(404, {})
+
+    def do_DELETE(self):
+        provider, path = self._route()
+        if provider == "civitai":
+            wid = path.rstrip("/").split("/")[-1]
+            if wid in fal_mock.STATE:
+                fal_mock.STATE[wid]["images"] = []
+            self.send_response(204)
+            self.end_headers()
+            return
         return self._json(404, {})
 
 

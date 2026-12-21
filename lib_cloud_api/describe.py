@@ -57,6 +57,9 @@ def uses(model: dict, tab: str) -> list[tuple[str, str]]:
         out.append(("Denoising strength", "strength"))
     for field, sources in assign_pictures(model, tab).items():
         out.append((" + ".join(SOURCE_LABEL[s] for s in sources), field))
+    if "civitai" in model:   # Civitai runs the checkpoint with Forge's own sampler, schedule, clip skip and LoRAs
+        out += [("Sampling method", "sampleMethod"), ("Schedule type", "schedule"), ("Clip skip", "clipSkip"),
+                ("`<lora:…>` tags", "loras")]
     return out
 
 
@@ -78,7 +81,8 @@ def describe(model: dict, tab: str) -> dict:
     info = f"{lab}{price_text(model)}  \n`{model['endpoint_id']}`"
     used = " · ".join(f"**{control}** → {field}" for control, field in uses(model, tab))
     ignored = ignored_keys(model, tab)
-    ignored_text = ", ".join(["Sampling method", "Schedule type"] + [IGNORABLE[k] for k in ignored])
+    hosted = [] if "civitai" in model else ["Sampling method", "Schedule type"]
+    ignored_text = ", ".join(hosted + [IGNORABLE[k] for k in ignored]) or "nothing"
     mapping = f"Uses from Forge: {used}  \nIgnored: {ignored_text}"
     notes = []
     if plan.settings_fields:

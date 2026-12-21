@@ -38,6 +38,7 @@ class Job:
     pictures: dict = field(default_factory=dict)    # field -> PIL picture from the picture slots
     json_text: str = ""
     stitch: list = field(default_factory=list)      # PIL pictures from the ImageStitch gallery
+    loras_text: str = ""                            # Civitai: the LoRA box, one LoRA per line
 
 
 # ---- settings ----
@@ -65,6 +66,13 @@ def on_ui_settings() -> None:
         "cloud_api_timeout": shared.OptionInfo(
             900, "Give up on a request after (seconds)", gr.Slider, {"minimum": 60, "maximum": 3600, "step": 30},
             section=SECTION),
+        "cloud_api_civitai_buzz": shared.OptionInfo(
+            "blue", "Civitai: pay with", gr.Radio,
+            {"choices": [("Blue Buzz - safe-for-work pictures only", "blue"),
+                         ("Yellow Buzz - mature pictures allowed", "yellow")]}, section=SECTION),
+        "cloud_api_civitai_confirm_above": shared.OptionInfo(
+            250, "Civitai: ask before a Generate estimated above this many Buzz", gr.Number,
+            {"precision": 0, "minimum": 0}, section=SECTION),
         "cloud_api_process_scripts": shared.OptionInfo(
             "Dynamic Prompts, Wildcards", "Scripts that still prepare the prompt before a cloud generation "
             "(comma-separated words from their titles)", section=SECTION),
@@ -135,7 +143,8 @@ def provider_key(provider_id: str) -> str:
     provider = providers.get(provider_id)
     typed = str(opt(provider.key_setting, "") or "").strip()
     value = ((typed if typed != keychain.FORGET else "") or keychain.get(provider.id)
-             or next((os.environ[e] for e in provider.env if os.environ.get(e)), ""))
+             or next((os.environ[e] for e in provider.env if os.environ.get(e)), "")
+             or next((str(opt(o, "") or "") for o in provider.fallback_options if str(opt(o, "") or "").strip()), ""))
     return str(value).strip()
 
 
@@ -364,6 +373,15 @@ def run(p, job: Job):
     if model is None:
         raise CloudError(f"Cloud API: {job.endpoint} is not in the {provider.label} model list. Pick another model, "
                          "or press 🔄 to download the list again.")
+    key = provider_key(provider.id)
+    civitai_setup = None
+    if provider.id == "civitai":
+        from .civitai_local import Setup
+
+        if not key:
+            provider.client(key, 0)   # raises the "no key" message
+        civitai_setup = Setup(p, model, job.loras_text, key)
+        model = civitai_setup.model
     title = model.get("title", job.endpoint)
     tab = "img2img" if hasattr(p, "init_images") else "txt2img"
     plan = plan_slots(model, tab)
@@ -395,7 +413,9 @@ def run(p, job: Job):
     p.all_subseeds = [int(subseed) + i for i in range(len(p.all_prompts))]
     _run_prompt_scripts(p)
 
-    client = provider.client(provider_key(provider.id), float(opt("cloud_api_timeout", 900)))
+    client = provider.client(key, float(opt("cloud_api_timeout", 900)))
+    if civitai_setup is not None:
+        client.mature = opt("cloud_api_civitai_buzz", "blue") == "yellow"
     settings = _settings_args(model)
     state.job_count = p.n_iter
     out, texts, seeds, prompts, negatives = [], [], [], [], []
@@ -411,7 +431,10 @@ def run(p, job: Job):
         p.seeds = p.all_seeds[n * size:(n + 1) * size]
         made, clips = [], []
         for prompt, negative, group_seed, count in _groups(p.prompts, p.negative_prompts, p.seeds):
-            f = ForgeInputs(tab=tab, prompt=prompt, negative_prompt=negative, width=p.width, height=p.height,
+            sent_prompt, loras = prompt, {}
+            if civitai_setup is not None:   # <lora:...> tags become Civitai LoRAs; the infotext keeps them
+                sent_prompt, loras = civitai_setup.prompt_loras(prompt)
+            f = ForgeInputs(tab=tab, prompt=sent_prompt, negative_prompt=negative, width=p.width, height=p.height,
                             seed=group_seed, batch_size=count, steps=p.steps, cfg_scale=p.cfg_scale,
                             denoising_strength=getattr(p, "denoising_strength", None) or 0.75,
                             init_images=len(sources["init"]), extra_images=len(sources["extra"]),
@@ -419,7 +442,7 @@ def run(p, job: Job):
             mapping = map_native(model, f)
             if mapping.missing:
                 raise CloudError(_missing_message(title, mapping.missing))
-            layout = apply_layout(model, mapping.args.get("prompt", prompt))
+            layout = apply_layout(model, mapping.args.get("prompt", sent_prompt))
             if layout.dropped:
                 log(f"{title} cannot take these Regional Boxes items, left out: {', '.join(layout.dropped)}")
             args = dict(mapping.args)
@@ -429,6 +452,13 @@ def run(p, job: Job):
                 urls = [u for src in wanted for u in sources[src]]
                 args[name] = urls if inputs_by_name(model)[name].get("is_list") else urls[0]
             args.update(layout.args)
+            if civitai_setup is not None:
+                args.update(civitai_setup.extra)
+                if loras:
+                    args["loras"] = loras
+                for note in dict.fromkeys(civitai_setup.notes):
+                    log(f"{title}: {note}")
+                civitai_setup.notes.clear()
             args.update(settings)
             args.update(options)
             args.update(pictures)
@@ -606,6 +636,8 @@ def add_routes(app) -> None:
         if model is None:
             return {"usd": None, "confirm": False, "message": "", "images": 0}
         tab = "img2img" if payload.get("tab") == "img2img" else "txt2img"
+        if providers.get(provider_id).currency == "buzz":
+            return civitai_estimate(model, tab, payload)
         dropdowns = payload.get("dropdowns") or []
         toggles = payload.get("toggles") or []
         slots = by_kind(plan_slots(model, tab))
@@ -616,3 +648,43 @@ def add_routes(app) -> None:
                             batch_size=int(payload.get("batch_size") or 1), batch_count=int(payload.get("batch_count") or 1),
                             options=options, limit=float(opt("cloud_api_confirm_above", 0.25)),
                             price_note=providers.get(provider_id).price_note)
+
+
+def civitai_estimate(model: dict, tab: str, payload: dict) -> dict:
+    """The estimate route for Civitai: one request priced by Civitai itself (whatif), times the batch count."""
+    from .civitai_local import selected_checkpoint
+    from .providers import civitai
+
+    key = provider_key("civitai")
+    if not key:
+        return {"usd": None, "buzz": None, "confirm": False, "message": "", "images": 0}
+    batch_size = max(1, int(payload.get("batch_size") or 1))
+    batch_count = max(1, int(payload.get("batch_count") or 1))
+    images = batch_size * batch_count
+    try:
+        if civitai.is_local(model):
+            model = selected_checkpoint(civitai.Site(key))
+        mapping = map_native(model, ForgeInputs(tab=tab, prompt="estimate", width=int(payload.get("width") or 1024),
+                                                height=int(payload.get("height") or 1024), batch_size=batch_size,
+                                                init_images=0))
+        client = providers.get("civitai").client(key, 60)
+        client.mature = opt("cloud_api_civitai_buzz", "blue") == "yellow"
+        one = client.estimate(model, mapping.args)
+    except Exception as e:  # no estimate: ask, saying why
+        return {"usd": None, "buzz": None, "confirm": True, "images": images,
+                "message": f"Civitai could not price this Generate ({e})."}
+    title = model.get("title", model["endpoint_id"])
+    plural = "1 picture" if images == 1 else f"{images} pictures"
+    if one["buzz"] is None:
+        return {"usd": None, "buzz": None, "confirm": True, "images": images,
+                "message": f"{plural} with {title}. Civitai gave no price."}
+    total = one["buzz"] * mapping.calls * batch_count
+    limit = float(opt("cloud_api_civitai_confirm_above", 250))
+    paid = "yellow" if client.mature else "blue"
+    if one["insufficient"]:
+        return {"usd": None, "buzz": total, "confirm": True, "images": images,
+                "message": f"{plural} with {title}: about {total:g} Buzz, more {paid} Buzz than the account has."}
+    over = total > limit
+    return {"usd": None, "buzz": total, "confirm": over, "images": images,
+            "message": f"{plural} with {title}: about {total:g} {paid} Buzz"
+                       + (f", above your {limit:g} Buzz limit." if over else ".")}
