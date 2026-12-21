@@ -89,3 +89,11 @@ def test_without_a_keychain_the_key_stays_in_settings(webui, monkeypatch):
     opts.data[openai.key_setting] = "-"
     forge.store_key(openai)
     assert opts.data[openai.key_setting] == "" and forge.provider_key("openai") == ""
+
+
+def test_accordion_choices_are_written_to_config_json(webui):
+    _ring, opts = webui
+    forge.remember(cloud_api_provider_img2img="google")
+    assert opts.data["cloud_api_provider_img2img"] == "google" and opts.saved == 1
+    forge.remember(cloud_api_provider_img2img="google")
+    assert opts.saved == 1  # nothing changed, nothing written

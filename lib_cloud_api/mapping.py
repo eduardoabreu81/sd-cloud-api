@@ -176,6 +176,20 @@ def resolution_choice(choices, long_side: int) -> str | None:
     return priced[-1][1] if priced else None
 
 
+INT32_MAX = 2**31 - 1
+
+
+def fit_seed(model: dict, seed) -> int:
+    """Forge's seed (up to 2**32 - 1) folded into the range the model takes: its own min/max when the catalog has
+    them, else 0..2**31 - 1, the signed 32-bit integer many APIs use (Google rejects anything above it). The
+    infotext records the folded seed, so the picture can still be made again."""
+    spec = inputs_by_name(model).get("seed") or {}
+    low = spec.get("min") if isinstance(spec.get("min"), (int, float)) and spec["min"] >= 0 else 0
+    high = spec.get("max") if isinstance(spec.get("max"), (int, float)) and spec["max"] > low else INT32_MAX
+    low, high, seed = int(low), int(high), int(seed)
+    return seed if low <= seed <= high else low + (seed - low) % (high - low + 1)
+
+
 def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
     by = inputs_by_name(model)
     out = NativeMapping()
@@ -188,7 +202,7 @@ def map_native(model: dict, f: ForgeInputs) -> NativeMapping:
         args["negative_prompt"] = f.negative_prompt
         uses.append(("Negative prompt", "negative_prompt"))
     if "seed" in by:
-        args["seed"] = int(f.seed)
+        args["seed"] = fit_seed(model, f.seed)
         uses.append(("Seed", "seed"))
 
     size = []

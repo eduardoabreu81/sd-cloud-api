@@ -8,6 +8,8 @@ shows the ones it uses and hides the rest.
 
 from __future__ import annotations
 
+import re
+
 from .mapping import DEFAULT_CHOICE, SlotPlan
 
 POOL = {"dropdown": 6, "toggle": 6, "number": 6, "text": 3, "picture": 3}
@@ -35,7 +37,7 @@ def _hidden(kind: str) -> dict:
 
 
 def _shown(slot) -> dict:
-    info = slot.info if len(slot.info) <= 160 else slot.info[:159].rstrip() + "…"
+    info = short_info(slot.info)
     label = slot.label + (" (required)" if slot.required else "")
     update = {"visible": True, "label": label, "info": info}
     if slot.kind == "dropdown":
@@ -52,6 +54,26 @@ def _shown(slot) -> dict:
         update["value"] = None
         del update["info"]  # gr.Image has no info text
     return update
+
+
+INFO_LIMIT = 100
+
+
+def short_info(text: str) -> str:
+    """As many whole sentences of a field's description as fit in INFO_LIMIT characters (the first one cut short
+    if it alone is longer): the models' own descriptions run to several lines, which pushes each control to a
+    different height in the row."""
+    text = " ".join(str(text or "").split())
+    if len(text) <= INFO_LIMIT:
+        return text
+    out = ""
+    for sentence in re.split(r"(?<=[.;!?])\s+", text):
+        if len(out) + len(sentence) + 1 > INFO_LIMIT:
+            break
+        out = f"{out} {sentence}".strip()
+    if len(out) < INFO_LIMIT // 2:  # nothing, or a sentence too short to say much ("Generation mode."): cut mid-way
+        out = text[:INFO_LIMIT - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return out.rstrip(";")
 
 
 def _num(v) -> str:

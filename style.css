@@ -30,6 +30,14 @@
     flex: 1 1 200px;
 }
 
+/* each option sits at the bottom of its cell, so the controls of one row line up whatever the length of the
+   description above them */
+.cxa-accordion .cxa-slot-row .block {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
 /* controls a hosted model never uses */
 body.cxa-active-txt2img #txt2img_sampling,
 body.cxa-active-txt2img #txt2img_scheduler,

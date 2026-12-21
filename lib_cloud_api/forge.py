@@ -16,7 +16,7 @@ from . import infotext, keychain, media, providers
 from .catalog import load_catalog
 from .errors import CloudError
 from .layout import apply_layout
-from .mapping import ForgeInputs, inputs_by_name, map_native, parse_json_override, plan_slots, slot_args
+from .mapping import ForgeInputs, fit_seed, inputs_by_name, map_native, parse_json_override, plan_slots, slot_args
 
 PRESET_ARCH = "api"
 PRESET_NAME = "API"
@@ -137,6 +137,20 @@ def provider_key(provider_id: str) -> str:
     value = ((typed if typed != keychain.FORGET else "") or keychain.get(provider.id)
              or next((os.environ[e] for e in provider.env if os.environ.get(e)), ""))
     return str(value).strip()
+
+
+def remember(**values) -> None:
+    """Keep the accordion's choices (provider and model per tab) across restarts: set them and write config.json,
+    the way the webui does for quicksettings. Without the write they live only until the webui stops."""
+    from modules import shared
+
+    if all(shared.opts.data.get(k) == v for k, v in values.items()):
+        return
+    shared.opts.data.update(values)
+    try:
+        shared.opts.save(shared.config_filename)
+    except Exception as e:  # --freeze-settings, or a read-only folder: the choice still holds until the webui stops
+        log(f"could not save the choice in config.json: {e}")
 
 
 def favorites() -> list:
@@ -413,7 +427,7 @@ def run(p, job: Job):
             for call in range(mapping.calls):
                 request = dict(args)
                 if "seed" in request:
-                    request["seed"] = int(group_seed) + call * mapping.per_call
+                    request["seed"] = fit_seed(model, int(group_seed) + call * mapping.per_call)
                 if "num_images" in request:
                     request["num_images"] = min(mapping.per_call, count - call * mapping.per_call)
                 state.textinfo = f"{title}: sending the request"

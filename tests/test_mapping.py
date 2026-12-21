@@ -220,3 +220,14 @@ def test_catalog_lists_per_tab():
     fav = i2i[-1]["endpoint_id"]
     assert cat.models_for("img2img", favorites=[fav])[0]["endpoint_id"] == fav
     assert cat.price("fal-ai/flux-2-max")["kind"] == "mp_first"
+
+
+def test_seeds_fold_into_the_range_the_model_takes():
+    from lib_cloud_api.mapping import INT32_MAX, fit_seed
+
+    plain = {"inputs": [{"name": "seed", "type": "integer"}]}
+    assert fit_seed(plain, 1234) == 1234
+    assert fit_seed(plain, 2712771268) == 2712771268 - (INT32_MAX + 1)
+    assert 0 <= fit_seed(plain, 2**32 - 1) <= INT32_MAX
+    ranged = {"inputs": [{"name": "seed", "type": "integer", "min": 0, "max": 999}]}
+    assert fit_seed(ranged, 1500) == 500

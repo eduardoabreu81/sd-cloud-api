@@ -248,8 +248,7 @@ class CloudApiScript(scripts.Script):
         def on_model(key, enable_value):
             p, m = _lookup(key)
             if m is not None:
-                shared.opts.data[f"cloud_api_model_{tab}"] = key
-                shared.opts.data[f"cloud_api_model_{tab}_{p.id}"] = key
+                forge.remember(**{f"cloud_api_model_{tab}": key, f"cloud_api_model_{tab}_{p.id}": key})
             return describe_model(key, enable_value)
 
         model.change(on_model, inputs=[model, enable], outputs=model_outputs, queue=False, show_progress=False)
@@ -257,7 +256,7 @@ class CloudApiScript(scripts.Script):
         def on_provider(provider_id, current, enable_value):
             """New provider: its model list, keeping the model already there when it belongs to it (a pasted
             infotext sets both at once)."""
-            shared.opts.data[f"cloud_api_provider_{tab}"] = provider_id
+            forge.remember(**{f"cloud_api_provider_{tab}": provider_id})
             options = _choices(tab, provider_id)
             key = _initial_model(tab, provider_id, options, current)
             return [gr.update(choices=options, value=key, label=_model_label(tab, options)),
