@@ -30,12 +30,21 @@
     flex: 1 1 200px;
 }
 
-/* each option sits at the bottom of its cell, so the controls of one row line up whatever the length of the
-   description above them */
-.cxa-accordion .cxa-slot-row .block {
+/* in a row of options, labels and descriptions start at the top and every control sits at the bottom, so the
+   controls line up whatever the length of the description above them */
+.cxa-accordion .cxa-slot-row .block,
+.cxa-accordion .cxa-slots-dropdown .block > .container,
+.cxa-accordion .cxa-slots-number .block > label,
+.cxa-accordion .cxa-slots-text .block > label {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+}
+
+.cxa-accordion .cxa-slots-dropdown .block > .container > :last-child,
+.cxa-accordion .cxa-slots-number .block > label > :last-child,
+.cxa-accordion .cxa-slots-text .block > label > :last-child,
+.cxa-accordion .cxa-slots-toggle .block > label {
+    margin-top: auto;
 }
 
 /* controls a hosted model never uses */
