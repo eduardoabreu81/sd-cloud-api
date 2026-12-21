@@ -468,7 +468,7 @@ def run(p, job: Job):
             folder = getattr(opts, "outdir_samples", "") or getattr(opts, "outdir_videos", "") or p.outpath_samples
             path = video.save(data, folder, seed=clip_seed, info=text, save_txt=bool(getattr(opts, "save_txt", False)))
             log(f"{title}: video saved to {path}")
-            video_paths.append(path)
+            video_paths.append((path, text))
             if poster is not None:  # the first frame stands for the clip in the gallery and in PNG Info
                 out.append(poster)
                 texts.append(text)
@@ -490,10 +490,27 @@ def run(p, job: Job):
                                all_prompts=prompts or None, all_negative_prompts=negatives or None,
                                all_seeds=seeds or None, index_of_first_image=first, infotexts=texts)
     if video_paths:
-        res.video_path = video_paths[0]  # Forge Neo shows its video player in place of the gallery
+        _show_videos(p, res, video_paths)
     if p.scripts is not None:
         p.scripts.postprocess(p, res)
     return res
+
+
+def _show_videos(p, res, saved: list) -> None:
+    """Hand the saved clips to the webui's own player. Forge Neo shows Processed.video_path in place of the
+    gallery; reForge looks a generation's files up by Processed.media, kept by modules_forge.media.remember()
+    (which the replaced sampling loop would have called)."""
+    res.video_path = saved[0][0]
+    try:
+        from modules_forge import media as webui_media
+    except Exception:  # Forge Neo: no such module
+        return
+    if hasattr(webui_media, "MediaResult") and hasattr(webui_media, "remember"):
+        try:
+            res.media = [webui_media.MediaResult(kind="video", path=path, infotext=text) for path, text in saved]
+            webui_media.remember(p, res)
+        except Exception as e:  # an older reForge with another shape: the clip is saved all the same
+            log(f"the video player could not be given the clip: {e}")
 
 
 def _slot(plan, name):

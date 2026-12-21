@@ -96,9 +96,9 @@ def parse_video_pricing(text: str | None) -> dict | None:
             label = after or (before[-1] if before else None)
             tags = [label.group(1).lower()] if label else []
             near = sentence[match.end():limit][:40].lower()
-            if "without audio" in near or "no audio" in near:
+            if "without audio" in near or "no audio" in near or "audio off" in near:
                 tags.append("no audio")
-            elif re.search(r"\bwith\b(?!out)", near):
+            elif re.search(r"\bwith\b(?!out)", near) or "audio on" in near:
                 tags.append("audio")
             rates.append([tags, float(match.group(1))])
     if not rates:

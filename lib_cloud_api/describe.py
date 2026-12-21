@@ -4,7 +4,7 @@ Pure, so it is tested without Gradio."""
 from __future__ import annotations
 
 from .mapping import assign_pictures, inputs_by_name, plan_slots
-from .pricing import parse_pricing
+from .pricing import parse_pricing, parse_video_pricing
 
 # Forge controls the page dims when the model ignores them: key -> label (the keys are used by javascript/)
 IGNORABLE = {"steps": "Sampling steps", "cfg": "CFG Scale", "neg": "Negative prompt", "denoise": "Denoising strength"}
@@ -65,7 +65,8 @@ def price_text(model: dict) -> str:
     if not note:
         return "Price: not listed, see the provider's model page"
     shown = note if len(note) <= 220 else note[:219].rstrip() + "…"
-    readable = model["price"] if "price" in model else parse_pricing(note)
+    reader = parse_video_pricing if model.get("output") == "video" else parse_pricing
+    readable = model["price"] if "price" in model else reader(note)
     said = any(words in note.lower() for words in ("no estimate", "no per-image price"))
     return f"Price: {shown}" + ("" if readable or said else " (no estimate)")
 
